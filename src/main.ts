@@ -1,0 +1,77 @@
+import './style.css';
+import { createBorschtScene } from './dishes/borscht/BorschtFlowScene';
+import { createBurgerScene } from './dishes/burger/BurgerFlowScene';
+import { createCakeScene } from './dishes/cake/CakeFlowScene';
+import { createIceCreamScene } from './dishes/icecream/IceCreamFlowScene';
+import { createPancakeScene } from './dishes/pancakes/PancakeFlowScene';
+import { PizzaFlowScene } from './dishes/pizza/PizzaFlowScene';
+import { IdleHint } from './engine/hint';
+import { InputManager } from './engine/input';
+import { ParticleSystem } from './engine/particles';
+import { Scene, SceneManager } from './engine/scene';
+import { Viewport } from './engine/viewport';
+import { DishId, MenuScene } from './scenes/MenuScene';
+
+const canvas = document.getElementById('game');
+if (!(canvas instanceof HTMLCanvasElement)) {
+  throw new Error('Canvas element #game not found');
+}
+
+const viewport = new Viewport(canvas);
+const particles = new ParticleSystem();
+const hint = new IdleHint();
+const scenes = new SceneManager();
+const input = new InputManager(viewport);
+
+input.setListener(scenes);
+input.setActivityCallback(() => hint.notifyActivity());
+
+let menuScene!: MenuScene;
+const goHome = (): void => {
+  scenes.switchTo(menuScene);
+};
+
+const dishScenes: Record<DishId, Scene> = {
+  pizza: new PizzaFlowScene(viewport, particles, hint, goHome),
+  burger: createBurgerScene(viewport, particles, hint, goHome),
+  cake: createCakeScene(viewport, particles, hint, goHome),
+  icecream: createIceCreamScene(viewport, particles, hint, goHome),
+  borscht: createBorschtScene(viewport, particles, hint, goHome),
+  pancakes: createPancakeScene(viewport, particles, hint, goHome)
+};
+
+menuScene = new MenuScene(viewport, particles, hint, (dishId) => {
+  scenes.switchTo(dishScenes[dishId]);
+});
+
+scenes.switchTo(menuScene, true);
+
+const handleResize = (): void => {
+  viewport.resize();
+};
+window.addEventListener('resize', handleResize);
+window.addEventListener('orientationchange', handleResize);
+
+let lastTime = performance.now();
+function loop(now: number): void {
+  const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+  lastTime = now;
+
+  scenes.update(dt);
+  particles.update(dt);
+  hint.update(dt);
+
+  viewport.beginFrame();
+  scenes.render(viewport.ctx);
+  particles.render(viewport.ctx);
+  hint.render(viewport.ctx);
+
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    void navigator.serviceWorker.register('/sw.js');
+  });
+}

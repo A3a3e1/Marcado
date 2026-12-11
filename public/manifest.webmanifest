@@ -1,0 +1,17 @@
+{
+  "name": "Marcade Kitchen",
+  "short_name": "Marcade",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#FFF4E0",
+  "theme_color": "#FF7B54",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

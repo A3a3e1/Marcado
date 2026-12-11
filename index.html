@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Marcade" />
+    <meta name="theme-color" content="#FF7B54" />
+    <title>Marcade Kitchen</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/icon.svg" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+    <div id="rotate-overlay" aria-hidden="true">
+      <div class="rotate-card">
+        <svg viewBox="0 0 120 120" class="rotate-icon" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="34" y="18" width="52" height="84" rx="10" fill="#FFF8EE" stroke="#5D4037" stroke-width="5" />
+          <circle cx="60" cy="90" r="4" fill="#5D4037" />
+          <rect x="48" y="25" width="24" height="4" rx="2" fill="#8D6E63" />
+          <path
+            d="M98 42 C106 54, 106 68, 96 80"
+            stroke="#FF7B54"
+            stroke-width="6"
+            stroke-linecap="round"
+          />
+          <path
+            d="M90 74 L96 82 L105 76"
+            stroke="#FF7B54"
+            stroke-width="6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
