@@ -1,4 +1,5 @@
 import { audio } from '../../engine/audio';
+import { TastingCharacter } from '../../engine/character';
 import {
   drawEndDishButtons,
   drawFlame,
@@ -144,7 +145,21 @@ export class PancakeFryStep implements DishStep {
       ctx.stroke();
       ctx.restore();
     } else if (this.state.pancakesCooked < 3) {
-      const cookedRatio = Math.min(1, this.cookTimer / 1.8);
+      const cookedRatio = Math.min(1, this.cookTimer / 1.4);
+      const isReady = this.cookTimer >= 0.7;
+
+      // Golden readiness halo on pan once ready to flip
+      if (isReady) {
+        const glowPulse = 0.35 + Math.sin(this.time * 7) * 0.2;
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 209, 102, ${glowPulse})`;
+        ctx.lineWidth = 10;
+        ctx.beginPath();
+        ctx.ellipse(PAN_X, PAN_Y - 6, 138, 52, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       ctx.save();
       ctx.translate(PAN_X, PAN_Y - 6);
       ctx.fillStyle = cookedRatio > 0.5 ? '#F7C873' : '#FFF1C2';
@@ -168,6 +183,42 @@ export class PancakeFryStep implements DishStep {
           ctx.arc(bx, by, 5, 0, Math.PI * 2);
           ctx.fill();
         }
+      }
+      ctx.restore();
+
+      // Cooking progress ring above pan
+      const ringR = 34;
+      ctx.save();
+      ctx.translate(PAN_X, PAN_Y - 125);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(0, 0, ringR + 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#FFE0B2';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(0, 0, ringR, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = isReady ? '#66BB6A' : '#F59E0B';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 0, ringR, -Math.PI * 0.5, -Math.PI * 0.5 + cookedRatio * Math.PI * 2);
+      ctx.stroke();
+
+      // Little upward flip arrow inside ring once ready
+      if (isReady) {
+        ctx.strokeStyle = '#43A047';
+        ctx.lineWidth = 5;
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 12);
+        ctx.lineTo(0, -12);
+        ctx.moveTo(-9, -3);
+        ctx.lineTo(0, -12);
+        ctx.lineTo(9, -3);
+        ctx.stroke();
       }
       ctx.restore();
     }
@@ -196,6 +247,10 @@ export class PancakeFryStep implements DishStep {
 
   private triggerFlip(): void {
     if (this.flying || this.state.pancakesCooked >= 3) return;
+    if (this.cookTimer < 0.7) {
+      audio.playPop(0.85);
+      return;
+    }
     this.flying = true;
     this.flyT = 0;
     audio.playFlip();
@@ -352,10 +407,13 @@ export class PancakeTopStep implements DishStep {
   }
 }
 
+const PANCAKE_EAT_X = 515;
+
 export class PancakeEatStep implements DishStep {
   private readonly state: PancakeState;
   private readonly onReplay: () => void;
   private readonly onGoHome: () => void;
+  private readonly character = new TastingCharacter();
   private ctx!: FlowContext;
 
   private bitesTaken = 0;
@@ -375,8 +433,9 @@ export class PancakeEatStep implements DishStep {
     this.bounce = 0;
     this.finished = false;
     this.time = 0;
+    this.character.reset();
     this.ctx.hint.setEnabled(true);
-    this.ctx.hint.setConfig({ mode: 'tap', x1: 640, y1: 380 });
+    this.ctx.hint.setConfig({ mode: 'tap', x1: PANCAKE_EAT_X, y1: 380 });
   }
 
   public exit(): void {
@@ -389,13 +448,16 @@ export class PancakeEatStep implements DishStep {
 
   public update(dt: number): void {
     this.time += dt;
+    this.character.update(dt);
     if (this.bounce > 0) this.bounce = Math.max(0, this.bounce - dt * 3.5);
   }
 
   public render(ctx: CanvasRenderingContext2D): void {
+    this.character.render(ctx, 1045, 415, 0.95);
+
     if (!this.finished) {
-      const scale = 1.15 + Math.sin(this.bounce * Math.PI * 3) * 0.06 * this.bounce;
-      drawPancakeStack(ctx, this.state, 640, 445, scale, {
+      const scale = 1.12 + Math.sin(this.bounce * Math.PI * 3) * 0.06 * this.bounce;
+      drawPancakeStack(ctx, this.state, PANCAKE_EAT_X, 445, scale, {
         bitesTaken: this.bitesTaken
       });
     } else {
@@ -417,10 +479,11 @@ export class PancakeEatStep implements DishStep {
       return;
     }
 
-    if (Math.hypot(p.x - 640, p.y - 385) > 270) return;
+    if (Math.hypot(p.x - PANCAKE_EAT_X, p.y - 385) > 270) return;
 
     this.bitesTaken++;
     this.bounce = 1;
+    this.character.triggerEat();
     audio.playCrunch();
     this.ctx.particles.burst(p.x, p.y, 12, ['#F7C873', '#D97706', '#EF473A'], {
       shape: 'crumb',
@@ -441,6 +504,7 @@ export class PancakeEatStep implements DishStep {
 
     if (this.bitesTaken >= 5) {
       this.finished = true;
+      this.character.celebrate();
       this.ctx.hint.setConfig(null);
       audio.playFanfare();
       this.ctx.particles.confetti(640, 340, 64);

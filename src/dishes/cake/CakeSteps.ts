@@ -1,4 +1,5 @@
 import { audio } from '../../engine/audio';
+import { TastingCharacter } from '../../engine/character';
 import {
   drawEndDishButtons,
   END_HOME_BTN,
@@ -140,6 +141,35 @@ export class CakeBakeStep implements DishStep {
     ctx.stroke();
 
     ctx.restore();
+
+    // Circular baking progress ring above oven
+    if (this.started && this.timer < 3.8) {
+      const r = 40;
+      ctx.save();
+      ctx.translate(ox, 145);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(0, 0, r + 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = '#FCE4EC';
+      ctx.lineWidth = 10;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#F06292';
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 0, r, -Math.PI * 0.5, -Math.PI * 0.5 + this.state.bakeRise * Math.PI * 2);
+      ctx.stroke();
+
+      ctx.fillStyle = '#FF9800';
+      ctx.beginPath();
+      ctx.arc(0, 0, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
   }
 
   public onPointerDown(p: PointerState): void {
@@ -450,10 +480,13 @@ export class CakeDecorateStep implements DishStep {
   }
 }
 
+const CAKE_EAT_X = 515;
+
 export class CakeEatStep implements DishStep {
   private readonly state: CakeState;
   private readonly onReplay: () => void;
   private readonly onGoHome: () => void;
+  private readonly character = new TastingCharacter();
   private ctx!: FlowContext;
 
   private bitesTaken = 0;
@@ -473,10 +506,11 @@ export class CakeEatStep implements DishStep {
     this.bounce = 0;
     this.finished = false;
     this.time = 0;
+    this.character.reset();
     const hasCandles = this.state.decors.some((d) => d.type === 'candle');
     this.state.candlesLit = hasCandles;
     this.ctx.hint.setEnabled(true);
-    this.ctx.hint.setConfig({ mode: 'tap', x1: 640, y1: 350 });
+    this.ctx.hint.setConfig({ mode: 'tap', x1: CAKE_EAT_X, y1: 350 });
   }
 
   public exit(): void {
@@ -489,13 +523,16 @@ export class CakeEatStep implements DishStep {
 
   public update(dt: number): void {
     this.time += dt;
+    this.character.update(dt);
     if (this.bounce > 0) this.bounce = Math.max(0, this.bounce - dt * 3.5);
   }
 
   public render(ctx: CanvasRenderingContext2D): void {
+    this.character.render(ctx, 1045, 415, 0.95);
+
     if (!this.finished) {
-      const scale = 1.15 + Math.sin(this.bounce * Math.PI * 3) * 0.06 * this.bounce;
-      drawCake(ctx, this.state, 640, 425, scale, this.time, {
+      const scale = 1.12 + Math.sin(this.bounce * Math.PI * 3) * 0.06 * this.bounce;
+      drawCake(ctx, this.state, CAKE_EAT_X, 425, scale, this.time, {
         bitesTaken: this.bitesTaken
       });
     } else {
@@ -517,18 +554,19 @@ export class CakeEatStep implements DishStep {
       return;
     }
 
-    if (Math.hypot(p.x - 640, p.y - 380) > 290) return;
+    if (Math.hypot(p.x - CAKE_EAT_X, p.y - 380) > 290) return;
 
     // First tap blows out birthday candles if lit!
     if (this.state.candlesLit) {
       this.state.candlesLit = false;
+      this.character.triggerBlow();
       audio.playBlow();
       for (const d of this.state.decors) {
         if (d.type === 'candle') {
-          this.ctx.particles.spawnSteam(640 + d.nx * 155, 290, 20);
+          this.ctx.particles.spawnSteam(CAKE_EAT_X + d.nx * 150, 290, 20);
         }
       }
-      this.ctx.particles.burst(640, 300, 12, ['#FFFFFF', '#FFD166'], {
+      this.ctx.particles.burst(CAKE_EAT_X, 300, 12, ['#FFFFFF', '#FFD166'], {
         shape: 'star',
         minSize: 6,
         maxSize: 12,
@@ -539,6 +577,7 @@ export class CakeEatStep implements DishStep {
 
     this.bitesTaken++;
     this.bounce = 1;
+    this.character.triggerEat();
     audio.playCrunch();
     this.ctx.particles.burst(p.x, p.y, 12, ['#F7C59F', '#FF8FAB', '#FFD166'], {
       shape: 'crumb',
@@ -559,6 +598,7 @@ export class CakeEatStep implements DishStep {
 
     if (this.bitesTaken >= 5) {
       this.finished = true;
+      this.character.celebrate();
       this.ctx.hint.setConfig(null);
       audio.playFanfare();
       this.ctx.particles.confetti(640, 340, 64);

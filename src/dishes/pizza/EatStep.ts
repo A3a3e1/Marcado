@@ -1,4 +1,5 @@
 import { audio } from '../../engine/audio';
+import { TastingCharacter } from '../../engine/character';
 import {
   drawEndDishButtons,
   END_HOME_BTN,
@@ -9,14 +10,17 @@ import { PointerState } from '../../engine/input';
 import { drawPizza, drawPizzaIcon } from './pizzaRenderer';
 import { PizzaStep, StepContext } from './PizzaStep';
 
-const PIZZA_X = 640;
+const PIZZA_X = 510;
 const PIZZA_Y = 395;
-const PIZZA_RADIUS = 220;
+const PIZZA_RADIUS = 215;
+const CHAR_X = 1045;
+const CHAR_Y = 415;
 
 export class EatStep implements PizzaStep {
   private ctx!: StepContext;
   private readonly onReplay: () => void;
   private readonly onGoHome: () => void;
+  private readonly character = new TastingCharacter();
 
   /** 0 = whole slice, 1 = half-eaten with bite mark, 2 = eaten */
   private slicesBites: number[] = [0, 0, 0, 0, 0, 0];
@@ -37,6 +41,7 @@ export class EatStep implements PizzaStep {
     this.steamTimer = 0;
     this.finished = false;
     this.time = 0;
+    this.character.reset();
 
     this.ctx.hint.setEnabled(true);
     this.ctx.hint.setConfig({ mode: 'tap', x1: PIZZA_X, y1: PIZZA_Y });
@@ -52,6 +57,7 @@ export class EatStep implements PizzaStep {
 
   public update(dt: number): void {
     this.time += dt;
+    this.character.update(dt);
     if (this.bounce > 0) {
       this.bounce = Math.max(0, this.bounce - dt * 3.5);
     }
@@ -66,30 +72,32 @@ export class EatStep implements PizzaStep {
   }
 
   public render(ctx: CanvasRenderingContext2D): void {
-    // Festive plate
-    ctx.save();
-    ctx.translate(PIZZA_X, PIZZA_Y);
-    ctx.fillStyle = 'rgba(93, 64, 55, 0.18)';
-    ctx.beginPath();
-    ctx.arc(0, 14, PIZZA_RADIUS + 46, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#FFFFFF';
-    ctx.strokeStyle = '#FFD166';
-    ctx.lineWidth = 8;
-    ctx.beginPath();
-    ctx.arc(0, 0, PIZZA_RADIUS + 42, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.strokeStyle = '#FFF3D1';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(0, 0, PIZZA_RADIUS + 20, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
+    this.character.render(ctx, CHAR_X, CHAR_Y, 0.95);
 
     if (!this.finished) {
+      // Festive plate
+      ctx.save();
+      ctx.translate(PIZZA_X, PIZZA_Y);
+      ctx.fillStyle = 'rgba(93, 64, 55, 0.18)';
+      ctx.beginPath();
+      ctx.arc(0, 14, PIZZA_RADIUS + 46, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#FFD166';
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.arc(0, 0, PIZZA_RADIUS + 42, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = '#FFF3D1';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(0, 0, PIZZA_RADIUS + 20, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+
       const scale = 1 + Math.sin(this.bounce * Math.PI * 3) * 0.06 * this.bounce;
       drawPizza(ctx, this.ctx.state, PIZZA_X, PIZZA_Y, PIZZA_RADIUS, {
         slicesBites: this.slicesBites,
@@ -124,6 +132,7 @@ export class EatStep implements PizzaStep {
 
     this.slicesBites[sliceIdx]++;
     this.bounce = 1;
+    this.character.triggerEat();
     audio.playCrunch();
 
     const midAngle = (sliceIdx * Math.PI) / 3 - Math.PI / 2 + Math.PI / 6;
@@ -150,9 +159,10 @@ export class EatStep implements PizzaStep {
 
     if (this.slicesBites.every((b) => b >= 2)) {
       this.finished = true;
+      this.character.celebrate();
       this.ctx.hint.setConfig(null);
       audio.playFanfare();
-      this.ctx.particles.confetti(PIZZA_X, PIZZA_Y - 40, 64);
+      this.ctx.particles.confetti(PIZZA_X + 120, PIZZA_Y - 40, 64);
     }
   }
 

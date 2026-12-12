@@ -109,6 +109,9 @@ export class DishFlowScene implements Scene {
     const step = this.currentStep();
     if (step && step.isReadyToAdvance() && hitTestCircle(NEXT_BTN, p.x, p.y, 12)) {
       audio.playPop(1.2);
+      if (step.onBeforeAdvance?.(this.advanceStep)) {
+        return;
+      }
       this.advanceStep();
       return;
     }

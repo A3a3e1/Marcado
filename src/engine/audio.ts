@@ -1,21 +1,122 @@
+const MUTE_STORAGE_KEY = 'marcade_muted';
+
+// Cheerful C-major pentatonic marimba loop (Hz, 0 = rest)
+const MELODY_NOTES = [
+  523.25, 659.25, 783.99, 659.25,
+  880.0, 783.99, 659.25, 0,
+  587.33, 659.25, 783.99, 523.25,
+  659.25, 587.33, 523.25, 0
+];
+
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private noiseBuffer: AudioBuffer | null = null;
   private lastSpreadTime = 0;
   private lastSquishTime = 0;
+  private muted = false;
+  private musicTimer: number | null = null;
+  private musicStep = 0;
+  private unlocked = false;
+
+  constructor() {
+    try {
+      this.muted = localStorage.getItem(MUTE_STORAGE_KEY) === '1';
+    } catch {
+      this.muted = false;
+    }
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          this.stopMusic();
+          if (this.ctx && this.ctx.state === 'running') {
+            void this.ctx.suspend();
+          }
+        } else if (this.unlocked && !this.muted) {
+          if (this.ctx && this.ctx.state === 'suspended') {
+            void this.ctx.resume();
+          }
+          this.startMusic();
+        }
+      });
+    }
+  }
+
+  public isMuted(): boolean {
+    return this.muted;
+  }
+
+  public setMuted(muted: boolean): void {
+    this.muted = muted;
+    try {
+      localStorage.setItem(MUTE_STORAGE_KEY, muted ? '1' : '0');
+    } catch {
+      // Ignore storage failures
+    }
+    if (muted) {
+      this.stopMusic();
+    } else if (this.unlocked) {
+      this.unlock();
+      this.startMusic();
+    }
+  }
+
+  public toggleMute(): boolean {
+    this.setMuted(!this.muted);
+    return this.muted;
+  }
 
   public unlock(): void {
+    this.unlocked = true;
     if (!this.ctx) {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx) return;
       this.ctx = new AudioCtx();
     }
-    if (this.ctx.state === 'suspended') {
+    if (this.ctx.state === 'suspended' && !document.hidden) {
       void this.ctx.resume();
+    }
+    if (!this.muted) {
+      this.startMusic();
+    }
+  }
+
+  public startMusic(): void {
+    if (this.muted || this.musicTimer !== null || !this.ctx || document.hidden) return;
+    this.musicTimer = window.setInterval(() => {
+      if (this.muted || !this.ctx || this.ctx.state !== 'running' || document.hidden) return;
+      const freq = MELODY_NOTES[this.musicStep % MELODY_NOTES.length];
+      this.musicStep++;
+      if (freq <= 0) return;
+
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.038, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.38);
+    }, 420);
+  }
+
+  public stopMusic(): void {
+    if (this.musicTimer !== null) {
+      window.clearInterval(this.musicTimer);
+      this.musicTimer = null;
     }
   }
 
   private ensureContext(): AudioContext | null {
+    if (this.muted) return null;
     this.unlock();
     if (!this.ctx || this.ctx.state !== 'running') {
       return this.ctx;

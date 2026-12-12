@@ -1,4 +1,5 @@
 import { audio } from '../../engine/audio';
+import { TastingCharacter } from '../../engine/character';
 import {
   drawEndDishButtons,
   END_HOME_BTN,
@@ -381,10 +382,13 @@ export class IceCreamTopStep implements DishStep {
   }
 }
 
+const ICE_EAT_X = 515;
+
 export class IceCreamEatStep implements DishStep {
   private readonly state: IceCreamState;
   private readonly onReplay: () => void;
   private readonly onGoHome: () => void;
+  private readonly character = new TastingCharacter();
   private ctx!: FlowContext;
 
   private eatenScoops = 0;
@@ -406,8 +410,9 @@ export class IceCreamEatStep implements DishStep {
     this.bounce = 0;
     this.finished = false;
     this.time = 0;
+    this.character.reset();
     this.ctx.hint.setEnabled(true);
-    this.ctx.hint.setConfig({ mode: 'tap', x1: 640, y1: 310 });
+    this.ctx.hint.setConfig({ mode: 'tap', x1: ICE_EAT_X, y1: 310 });
   }
 
   public exit(): void {
@@ -420,13 +425,16 @@ export class IceCreamEatStep implements DishStep {
 
   public update(dt: number): void {
     this.time += dt;
+    this.character.update(dt);
     if (this.bounce > 0) this.bounce = Math.max(0, this.bounce - dt * 3.5);
   }
 
   public render(ctx: CanvasRenderingContext2D): void {
+    this.character.render(ctx, 1045, 415, 0.95);
+
     if (!this.finished) {
       const scale = 1.08 + Math.sin(this.bounce * Math.PI * 3) * 0.06 * this.bounce;
-      drawFullIceCream(ctx, this.state, 640, 415, scale, this.eatenScoops);
+      drawFullIceCream(ctx, this.state, ICE_EAT_X, 415, scale, this.eatenScoops);
     } else {
       drawEndDishButtons(ctx, this.time, drawIceCreamIcon);
     }
@@ -446,9 +454,10 @@ export class IceCreamEatStep implements DishStep {
       return;
     }
 
-    if (Math.hypot(p.x - 640, p.y - 360) > 270) return;
+    if (Math.hypot(p.x - ICE_EAT_X, p.y - 360) > 270) return;
 
     this.bounce = 1;
+    this.character.triggerEat();
     if (this.eatenScoops < this.state.scoops.length) {
       this.eatenScoops++;
       audio.playSlurp();
@@ -462,7 +471,7 @@ export class IceCreamEatStep implements DishStep {
     } else if (!this.coneBitten) {
       this.coneBitten = true;
       audio.playCrunch();
-      this.ctx.particles.burst(640, 480, 12, ['#E6A964', '#FFFFFF'], {
+      this.ctx.particles.burst(ICE_EAT_X, 480, 12, ['#E6A964', '#FFFFFF'], {
         shape: 'crumb',
         minSpeed: 80,
         maxSpeed: 220,
@@ -470,6 +479,7 @@ export class IceCreamEatStep implements DishStep {
         maxSize: 13
       });
       this.finished = true;
+      this.character.celebrate();
       this.ctx.hint.setConfig(null);
       audio.playFanfare();
       this.ctx.particles.confetti(640, 340, 64);

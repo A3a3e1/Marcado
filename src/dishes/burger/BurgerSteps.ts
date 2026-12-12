@@ -1,4 +1,5 @@
 import { audio } from '../../engine/audio';
+import { TastingCharacter } from '../../engine/character';
 import {
   drawEndDishButtons,
   drawFlame,
@@ -233,6 +234,7 @@ export class BurgerStackStep implements DishStep {
   private dragging: DragLayer | null = null;
   private closingBun = false;
   private topBunOffsetY = -260;
+  private pendingAdvanceDone: (() => void) | null = null;
 
   constructor(state: BurgerState) {
     this.state = state;
@@ -243,6 +245,7 @@ export class BurgerStackStep implements DishStep {
     this.dragging = null;
     this.closingBun = false;
     this.topBunOffsetY = -260;
+    this.pendingAdvanceDone = null;
 
     this.ctx.hint.setEnabled(true);
     this.ctx.hint.setConfig({
@@ -260,6 +263,14 @@ export class BurgerStackStep implements DishStep {
     return this.state.layers.length >= 3 && !this.closingBun;
   }
 
+  public onBeforeAdvance(done: () => void): boolean {
+    if (this.closingBun) return true;
+    this.closingBun = true;
+    this.topBunOffsetY = -260;
+    this.pendingAdvanceDone = done;
+    return true;
+  }
+
   public update(dt: number): void {
     for (const l of this.state.layers) {
       if (l.bounce > 0) l.bounce = Math.max(0, l.bounce - dt * 3);
@@ -268,7 +279,17 @@ export class BurgerStackStep implements DishStep {
       this.topBunOffsetY += (0 - this.topBunOffsetY) * Math.min(1, dt * 11);
       if (Math.abs(this.topBunOffsetY) < 4) {
         this.topBunOffsetY = 0;
-        this.ctx.advance();
+        this.closingBun = false;
+        audio.playPop(1.25);
+        this.ctx.particles.burst(STACK_X, STACK_Y - this.state.layers.length * 22, 12, ['#FFD166', '#FFFFFF'], {
+          shape: 'star',
+          minSize: 6,
+          maxSize: 12,
+          life: 0.5
+        });
+        const done = this.pendingAdvanceDone;
+        this.pendingAdvanceDone = null;
+        done?.();
       }
     }
   }
@@ -337,7 +358,7 @@ export class BurgerStackStep implements DishStep {
     this.dragging = null;
 
     if (!d.moved || Math.hypot(p.x - STACK_X, p.y - (STACK_Y - 80)) < 250) {
-      if (this.state.layers.length >= 10) {
+      if (this.state.layers.length >= 7) {
         this.state.layers.shift();
       }
       this.state.layers.push({ type: d.type, bounce: 1 });
@@ -352,10 +373,13 @@ export class BurgerStackStep implements DishStep {
   }
 }
 
+const BURGER_EAT_X = 515;
+
 export class BurgerEatStep implements DishStep {
   private readonly state: BurgerState;
   private readonly onReplay: () => void;
   private readonly onGoHome: () => void;
+  private readonly character = new TastingCharacter();
   private ctx!: FlowContext;
 
   private bitesTaken = 0;
@@ -375,8 +399,9 @@ export class BurgerEatStep implements DishStep {
     this.bounce = 0;
     this.finished = false;
     this.time = 0;
+    this.character.reset();
     this.ctx.hint.setEnabled(true);
-    this.ctx.hint.setConfig({ mode: 'tap', x1: 640, y1: 380 });
+    this.ctx.hint.setConfig({ mode: 'tap', x1: BURGER_EAT_X, y1: 380 });
   }
 
   public exit(): void {
@@ -389,29 +414,32 @@ export class BurgerEatStep implements DishStep {
 
   public update(dt: number): void {
     this.time += dt;
+    this.character.update(dt);
     if (this.bounce > 0) this.bounce = Math.max(0, this.bounce - dt * 3.5);
   }
 
   public render(ctx: CanvasRenderingContext2D): void {
-    // Plate
-    ctx.save();
-    ctx.translate(640, 480);
-    ctx.fillStyle = 'rgba(93, 64, 55, 0.18)';
-    ctx.beginPath();
-    ctx.ellipse(0, 12, 235, 78, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#FFFFFF';
-    ctx.strokeStyle = '#FFD166';
-    ctx.lineWidth = 7;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 230, 74, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
+    this.character.render(ctx, 1045, 415, 0.95);
 
     if (!this.finished) {
-      const scale = 1.15 + Math.sin(this.bounce * Math.PI * 3) * 0.06 * this.bounce;
-      drawBurgerStack(ctx, this.state, 640, 455, scale, {
+      // Plate
+      ctx.save();
+      ctx.translate(BURGER_EAT_X, 480);
+      ctx.fillStyle = 'rgba(93, 64, 55, 0.18)';
+      ctx.beginPath();
+      ctx.ellipse(0, 12, 230, 76, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#FFFFFF';
+      ctx.strokeStyle = '#FFD166';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 225, 72, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      const scale = 1.12 + Math.sin(this.bounce * Math.PI * 3) * 0.06 * this.bounce;
+      drawBurgerStack(ctx, this.state, BURGER_EAT_X, 455, scale, {
         showTopBun: true,
         bitesTaken: this.bitesTaken
       });
@@ -434,10 +462,11 @@ export class BurgerEatStep implements DishStep {
       return;
     }
 
-    if (Math.hypot(p.x - 640, p.y - 380) > 280) return;
+    if (Math.hypot(p.x - BURGER_EAT_X, p.y - 380) > 280) return;
 
     this.bitesTaken++;
     this.bounce = 1;
+    this.character.triggerEat();
     audio.playCrunch();
     this.ctx.particles.burst(p.x, p.y, 12, ['#F2B56B', '#7A3E24', '#FFD15C', '#6BCB54'], {
       shape: 'crumb',
@@ -458,6 +487,7 @@ export class BurgerEatStep implements DishStep {
 
     if (this.bitesTaken >= 5) {
       this.finished = true;
+      this.character.celebrate();
       this.ctx.hint.setConfig(null);
       audio.playFanfare();
       this.ctx.particles.confetti(640, 340, 64);

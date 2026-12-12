@@ -1,4 +1,5 @@
 import { audio } from '../../engine/audio';
+import { TastingCharacter } from '../../engine/character';
 import {
   drawEndDishButtons,
   drawFlame,
@@ -324,18 +325,24 @@ export class BorschtStirStep implements DishStep {
   }
 }
 
-const SOUR_CREAM_BTN = { x: 205, y: 295, r: 68 };
-const DILL_BTN = { x: 205, y: 475, r: 68 };
+const SOUR_CREAM_BTN = { x: 165, y: 295, r: 64 };
+const DILL_BTN = { x: 165, y: 475, r: 64 };
+const BOWL_EAT_X = 555;
+const BOWL_EAT_Y = 420;
+const BORSCHT_CHAR_X = 1045;
+const BORSCHT_CHAR_Y = 415;
 
 export class BorschtEatStep implements DishStep {
   private readonly state: BorschtState;
   private readonly onReplay: () => void;
   private readonly onGoHome: () => void;
+  private readonly character = new TastingCharacter();
   private ctx!: FlowContext;
 
   private spoonfulsEaten = 0;
   private bounce = 0;
   private steamTimer = 0;
+  private spoonAnim = 0; // 0 = resting, >0 = scooping to mouth
   private finished = false;
   private time = 0;
 
@@ -350,10 +357,12 @@ export class BorschtEatStep implements DishStep {
     this.spoonfulsEaten = 0;
     this.bounce = 0;
     this.steamTimer = 0;
+    this.spoonAnim = 0;
     this.finished = false;
     this.time = 0;
+    this.character.reset();
     this.ctx.hint.setEnabled(true);
-    this.ctx.hint.setConfig({ mode: 'tap', x1: 680, y1: 400 });
+    this.ctx.hint.setConfig({ mode: 'tap', x1: BOWL_EAT_X, y1: 400 });
   }
 
   public exit(): void {
@@ -366,20 +375,26 @@ export class BorschtEatStep implements DishStep {
 
   public update(dt: number): void {
     this.time += dt;
+    this.character.update(dt);
     if (this.bounce > 0) this.bounce = Math.max(0, this.bounce - dt * 3.5);
+    if (this.spoonAnim > 0) {
+      this.spoonAnim = Math.max(0, this.spoonAnim - dt * 1.65);
+    }
     if (!this.finished) {
       this.steamTimer += dt;
       if (this.steamTimer >= 0.25) {
         this.steamTimer = 0;
-        this.ctx.particles.spawnSteam(680, 340, 140);
+        this.ctx.particles.spawnSteam(BOWL_EAT_X, 340, 140);
       }
     }
   }
 
   public render(ctx: CanvasRenderingContext2D): void {
+    this.character.render(ctx, BORSCHT_CHAR_X, BORSCHT_CHAR_Y, 0.95);
+
     if (!this.finished) {
-      const scale = 1.04 + Math.sin(this.bounce * Math.PI * 3) * 0.05 * this.bounce;
-      drawBorschtBowl(ctx, this.state, 680, 415, scale, this.spoonfulsEaten);
+      const scale = 1.0 + Math.sin(this.bounce * Math.PI * 3) * 0.05 * this.bounce;
+      drawBorschtBowl(ctx, this.state, BOWL_EAT_X, BOWL_EAT_Y, scale, this.spoonfulsEaten);
 
       // Sour cream garnish bowl
       ctx.save();
@@ -393,12 +408,12 @@ export class BorschtEatStep implements DishStep {
       ctx.stroke();
       ctx.fillStyle = '#FFFDF5';
       ctx.beginPath();
-      ctx.arc(0, 0, 46, 0, Math.PI * 2);
+      ctx.arc(0, 0, 44, 0, Math.PI * 2);
       ctx.fill();
       ctx.strokeStyle = '#E0E0E0';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(0, 0, 24, 0.2, Math.PI * 1.6);
+      ctx.arc(0, 0, 22, 0.2, Math.PI * 1.6);
       ctx.stroke();
       ctx.restore();
 
@@ -428,6 +443,9 @@ export class BorschtEatStep implements DishStep {
         ctx.restore();
       }
       ctx.restore();
+
+      // Animated wooden spoon scooping borscht to character's mouth
+      drawEatingSpoon(ctx, this.spoonAnim);
     } else {
       drawEndDishButtons(ctx, this.time, drawBorschtIcon);
     }
@@ -450,7 +468,7 @@ export class BorschtEatStep implements DishStep {
     if (hitTestCircle(SOUR_CREAM_BTN, p.x, p.y, 12)) {
       this.state.hasSourCream = true;
       audio.playSplash();
-      this.ctx.particles.burst(680, 410, 10, ['#FFFFFF', '#FFF8E1'], {
+      this.ctx.particles.burst(BOWL_EAT_X, BOWL_EAT_Y - 10, 10, ['#FFFFFF', '#FFF8E1'], {
         minSize: 5,
         maxSize: 10,
         life: 0.45
@@ -461,7 +479,7 @@ export class BorschtEatStep implements DishStep {
     if (hitTestCircle(DILL_BTN, p.x, p.y, 12)) {
       this.state.hasDill = true;
       audio.playPop(1.2);
-      this.ctx.particles.burst(680, 410, 10, ['#52B788', '#95D5B2'], {
+      this.ctx.particles.burst(BOWL_EAT_X, BOWL_EAT_Y - 10, 10, ['#52B788', '#95D5B2'], {
         minSize: 5,
         maxSize: 10,
         life: 0.45
@@ -469,10 +487,12 @@ export class BorschtEatStep implements DishStep {
       return;
     }
 
-    if (Math.hypot(p.x - 680, p.y - 415) > 250) return;
+    if (Math.hypot(p.x - BOWL_EAT_X, p.y - BOWL_EAT_Y) > 250) return;
 
     this.spoonfulsEaten++;
     this.bounce = 1;
+    this.spoonAnim = 1;
+    this.character.triggerEat();
     audio.playSlurp();
     this.ctx.particles.burst(p.x, p.y - 10, 8, ['#B71C3C', '#FF8FAB', '#FFFDF7'], {
       shape: 'heart',
@@ -486,6 +506,7 @@ export class BorschtEatStep implements DishStep {
 
     if (this.spoonfulsEaten >= 6) {
       this.finished = true;
+      this.character.celebrate();
       this.ctx.hint.setConfig(null);
       audio.playFanfare();
       this.ctx.particles.confetti(640, 340, 64);
@@ -494,4 +515,57 @@ export class BorschtEatStep implements DishStep {
 
   public onPointerMove(_p: PointerState): void {}
   public onPointerUp(_p: PointerState): void {}
+}
+
+function drawEatingSpoon(ctx: CanvasRenderingContext2D, anim: number): void {
+  // anim goes 1 -> 0: 1..0.25 arcs from bowl to bear mouth, 0.25..0 returns
+  let sx = BOWL_EAT_X + 150;
+  let sy = BOWL_EAT_Y - 85;
+  let angle = -0.35;
+  let hasSoup = false;
+
+  if (anim > 0) {
+    const progress = 1 - anim;
+    if (progress < 0.72) {
+      const t = progress / 0.72;
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      sx = BOWL_EAT_X + (BORSCHT_CHAR_X - 42 - BOWL_EAT_X) * ease;
+      sy = BOWL_EAT_Y - 10 + (BORSCHT_CHAR_Y + 2 - (BOWL_EAT_Y - 10)) * ease - Math.sin(t * Math.PI) * 110;
+      angle = -0.25 + ease * 0.25;
+      hasSoup = t < 0.85;
+    } else {
+      const t = (progress - 0.72) / 0.28;
+      sx = BORSCHT_CHAR_X - 42 + (BOWL_EAT_X + 150 - (BORSCHT_CHAR_X - 42)) * t;
+      sy = BORSCHT_CHAR_Y + 2 + (BOWL_EAT_Y - 85 - (BORSCHT_CHAR_Y + 2)) * t;
+      angle = -0.35 * t;
+    }
+  }
+
+  ctx.save();
+  ctx.translate(sx, sy);
+  ctx.rotate(angle);
+
+  // Wooden handle
+  ctx.fillStyle = '#D69E68';
+  ctx.strokeStyle = '#8A5224';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.roundRect(14, -9, 108, 18, 9);
+  ctx.fill();
+  ctx.stroke();
+
+  // Spoon bowl
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 28, 18, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  if (hasSoup) {
+    ctx.fillStyle = '#B71C3C';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 20, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.restore();
 }

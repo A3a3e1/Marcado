@@ -483,3 +483,71 @@ export function drawEndDishButtons(
 
   ctx.restore();
 }
+
+export const SOUND_BTN: CircleButton = { x: 1224, y: 50, r: 34 };
+
+export function drawSoundButton(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  muted: boolean
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+
+  // Drop shadow
+  ctx.fillStyle = 'rgba(93, 64, 55, 0.16)';
+  ctx.beginPath();
+  ctx.arc(0, 4, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Circle body
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+  ctx.strokeStyle = muted ? '#EF9A9A' : '#E6C29F';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  // Speaker body
+  ctx.fillStyle = muted ? '#9E9E9E' : '#FF7B54';
+  ctx.strokeStyle = '#5D4037';
+  ctx.lineWidth = 2.5;
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-14, -6);
+  ctx.lineTo(-6, -6);
+  ctx.lineTo(4, -14);
+  ctx.lineTo(4, 14);
+  ctx.lineTo(-6, 6);
+  ctx.lineTo(-14, 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  if (muted) {
+    // Red slash
+    ctx.strokeStyle = '#E53935';
+    ctx.lineWidth = 4.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-14, 14);
+    ctx.lineTo(15, -14);
+    ctx.stroke();
+  } else {
+    // Sound waves
+    ctx.strokeStyle = '#5D4037';
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(4, 0, 9, -0.7, 0.7);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(4, 0, 15, -0.7, 0.7);
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}

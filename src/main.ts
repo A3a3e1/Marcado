@@ -5,8 +5,10 @@ import { createCakeScene } from './dishes/cake/CakeFlowScene';
 import { createIceCreamScene } from './dishes/icecream/IceCreamFlowScene';
 import { createPancakeScene } from './dishes/pancakes/PancakeFlowScene';
 import { PizzaFlowScene } from './dishes/pizza/PizzaFlowScene';
+import { audio } from './engine/audio';
+import { drawSoundButton, hitTestCircle, SOUND_BTN } from './engine/drawing';
 import { IdleHint } from './engine/hint';
-import { InputManager } from './engine/input';
+import { InputListener, InputManager, PointerState } from './engine/input';
 import { ParticleSystem } from './engine/particles';
 import { Scene, SceneManager } from './engine/scene';
 import { Viewport } from './engine/viewport';
@@ -23,7 +25,33 @@ const hint = new IdleHint();
 const scenes = new SceneManager();
 const input = new InputManager(viewport);
 
-input.setListener(scenes);
+let soundCapturePointerId: number | null = null;
+const rootInput: InputListener = {
+  onPointerDown(p: PointerState): void {
+    if (hitTestCircle(SOUND_BTN, p.x, p.y, 10)) {
+      soundCapturePointerId = p.id;
+      const nowMuted = audio.toggleMute();
+      if (!nowMuted) {
+        audio.playPop(1.1);
+      }
+      return;
+    }
+    scenes.onPointerDown(p);
+  },
+  onPointerMove(p: PointerState): void {
+    if (p.id === soundCapturePointerId) return;
+    scenes.onPointerMove(p);
+  },
+  onPointerUp(p: PointerState): void {
+    if (p.id === soundCapturePointerId) {
+      soundCapturePointerId = null;
+      return;
+    }
+    scenes.onPointerUp(p);
+  }
+};
+
+input.setListener(rootInput);
 input.setActivityCallback(() => hint.notifyActivity());
 
 let menuScene!: MenuScene;
@@ -64,6 +92,7 @@ function loop(now: number): void {
   viewport.beginFrame();
   scenes.render(viewport.ctx);
   particles.render(viewport.ctx);
+  drawSoundButton(viewport.ctx, SOUND_BTN.x, SOUND_BTN.y, SOUND_BTN.r, audio.isMuted());
   hint.render(viewport.ctx);
 
   requestAnimationFrame(loop);
@@ -72,6 +101,6 @@ requestAnimationFrame(loop);
 
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    void navigator.serviceWorker.register('/sw.js');
+    void navigator.serviceWorker.register('./sw.js');
   });
 }

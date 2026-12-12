@@ -15,6 +15,8 @@ export interface DishStep extends InputListener {
   render(ctx: CanvasRenderingContext2D): void;
   isReadyToAdvance(): boolean;
   getNextButtonIcon?(): 'arrow' | 'oven';
+  /** Optional hook before advancing; return true to handle transition asynchronously and call done(). */
+  onBeforeAdvance?(done: () => void): boolean;
   onPointerDown(p: PointerState): void;
   onPointerMove(p: PointerState): void;
   onPointerUp(p: PointerState): void;
