@@ -444,7 +444,7 @@ export class BurgerEatStep implements DishStep {
         bitesTaken: this.bitesTaken
       });
     } else {
-      drawEndDishButtons(ctx, this.time, drawBurgerIcon);
+      drawEndDishButtons(ctx, this.time, drawBurgerIcon, 'dish-burger');
     }
   }
 

@@ -1,10 +1,10 @@
 import { audio } from '../../engine/audio';
 import {
-  drawHomeButton,
   drawKitchenBackground,
   drawNextButton,
   drawStepProgressBar,
-  hitTestCircle
+  hitTestCircle,
+  HomeHoldButton
 } from '../../engine/drawing';
 import { IdleHint } from '../../engine/hint';
 import { PointerState } from '../../engine/input';
@@ -21,7 +21,6 @@ import { PizzaStep } from './PizzaStep';
 import { SauceStep } from './SauceStep';
 import { ToppingStep } from './ToppingStep';
 
-const HOME_BTN = { x: 56, y: 50, r: 34 };
 const NEXT_BTN = { x: 1180, y: 615, r: 58 };
 
 const CHOP_COLORS: Record<ToppingType, string[]> = {
@@ -37,6 +36,7 @@ export class PizzaFlowScene implements Scene {
   private readonly particles: ParticleSystem;
   private readonly hint: IdleHint;
   private readonly onGoHome: () => void;
+  private readonly homeButton: HomeHoldButton;
 
   private readonly state = new PizzaState();
   private steps: PizzaStep[] = [];
@@ -53,13 +53,16 @@ export class PizzaFlowScene implements Scene {
     this.particles = particles;
     this.hint = hint;
     this.onGoHome = onGoHome;
+    this.homeButton = new HomeHoldButton(onGoHome);
   }
 
   public enter(): void {
+    this.homeButton.reset();
     this.restartFlow();
   }
 
   public exit(): void {
+    this.homeButton.reset();
     this.currentStep()?.exit();
     this.hint.setConfig(null);
   }
@@ -118,6 +121,7 @@ export class PizzaFlowScene implements Scene {
 
   public update(dt: number): void {
     this.time += dt;
+    this.homeButton.update(dt);
     this.currentStep()?.update(dt);
   }
 
@@ -127,7 +131,7 @@ export class PizzaFlowScene implements Scene {
     this.currentStep()?.render(ctx);
 
     drawStepProgressBar(ctx, this.stepIndex, this.steps.length);
-    drawHomeButton(ctx, HOME_BTN.x, HOME_BTN.y, HOME_BTN.r);
+    this.homeButton.render(ctx);
 
     const step = this.currentStep();
     if (step && step.isReadyToAdvance()) {
@@ -137,9 +141,7 @@ export class PizzaFlowScene implements Scene {
   }
 
   public onPointerDown(p: PointerState): void {
-    if (hitTestCircle(HOME_BTN, p.x, p.y, 4)) {
-      audio.playPop(0.9);
-      this.onGoHome();
+    if (this.homeButton.onPointerDown(p)) {
       return;
     }
 
@@ -154,10 +156,12 @@ export class PizzaFlowScene implements Scene {
   }
 
   public onPointerMove(p: PointerState): void {
+    if (this.homeButton.onPointerMove(p)) return;
     this.currentStep()?.onPointerMove(p);
   }
 
   public onPointerUp(p: PointerState): void {
+    if (this.homeButton.onPointerUp(p)) return;
     this.currentStep()?.onPointerUp(p);
   }
 }

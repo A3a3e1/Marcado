@@ -1,8 +1,32 @@
+import { audio } from './audio';
+import { PointerState } from './input';
+import { getSprite, SpriteKey } from './sprites';
 import { Viewport } from './viewport';
 
 export function drawKitchenBackground(ctx: CanvasRenderingContext2D, viewport: Viewport): void {
   const b = viewport.getVisibleWorldBounds();
   const width = b.right - b.left;
+  const height = b.bottom - b.top;
+
+  const bg = getSprite('kitchen-bg');
+  if (bg) {
+    const imgAspect = bg.naturalWidth / bg.naturalHeight;
+    const viewAspect = width / height;
+    let dw = width;
+    let dh = height;
+    if (viewAspect > imgAspect) {
+      dw = width;
+      dh = width / imgAspect;
+    } else {
+      dh = height;
+      dw = height * imgAspect;
+    }
+    const dx = b.left + (width - dw) * 0.5;
+    const dy = b.top + (height - dh) * 0.5;
+    ctx.drawImage(bg, dx, dy, dw, dh);
+    return;
+  }
+
   const counterY = 470;
 
   // Warm pastel kitchen wall
@@ -73,9 +97,27 @@ export function hitTestCircle(btn: CircleButton, px: number, py: number, extraPa
   return dx * dx + dy * dy <= r * r;
 }
 
-export function drawHomeButton(ctx: CanvasRenderingContext2D, x: number, y: number, r = 34): void {
+export function drawHomeButton(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r = 34,
+  holdProgress = 0
+): void {
+  const clamped = Math.max(0, Math.min(1, holdProgress));
+  const pressScale = 1 - clamped * 0.08;
+
   ctx.save();
   ctx.translate(x, y);
+  ctx.scale(pressScale, pressScale);
+
+  // Warm hold glow
+  if (clamped > 0.01) {
+    ctx.fillStyle = `rgba(255, 123, 84, ${0.18 + clamped * 0.2})`;
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 11, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   // Shadow
   ctx.fillStyle = 'rgba(93, 64, 55, 0.16)';
@@ -120,7 +162,82 @@ export function drawHomeButton(ctx: CanvasRenderingContext2D, x: number, y: numb
   ctx.roundRect(-4, 4, 8, 10, 2);
   ctx.fill();
 
+  // Hold-to-exit circular progress ring
+  if (clamped > 0.01) {
+    ctx.strokeStyle = clamped > 0.85 ? '#66BB6A' : '#FF7B54';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.arc(0, 0, r + 5, -Math.PI * 0.5, -Math.PI * 0.5 + clamped * Math.PI * 2);
+    ctx.stroke();
+  }
+
   ctx.restore();
+}
+
+export class HomeHoldButton {
+  public readonly bounds: CircleButton = { x: 56, y: 50, r: 34 };
+  private readonly holdDuration = 0.7;
+  private readonly onConfirm: () => void;
+
+  private activePointerId: number | null = null;
+  private holdTime = 0;
+  private triggered = false;
+
+  constructor(onConfirm: () => void) {
+    this.onConfirm = onConfirm;
+  }
+
+  public reset(): void {
+    this.activePointerId = null;
+    this.holdTime = 0;
+    this.triggered = false;
+  }
+
+  public onPointerDown(p: PointerState): boolean {
+    if (hitTestCircle(this.bounds, p.x, p.y, 8)) {
+      this.activePointerId = p.id;
+      this.triggered = false;
+      audio.playPop(0.9);
+      return true;
+    }
+    return false;
+  }
+
+  public onPointerMove(p: PointerState): boolean {
+    if (this.activePointerId !== p.id) return false;
+    if (!hitTestCircle(this.bounds, p.x, p.y, 26)) {
+      this.activePointerId = null;
+    }
+    return true;
+  }
+
+  public onPointerUp(p: PointerState): boolean {
+    if (this.activePointerId !== p.id) return false;
+    this.activePointerId = null;
+    return true;
+  }
+
+  public update(dt: number): void {
+    if (this.triggered) return;
+
+    if (this.activePointerId !== null) {
+      this.holdTime = Math.min(this.holdDuration, this.holdTime + dt);
+      if (this.holdTime >= this.holdDuration) {
+        this.triggered = true;
+        this.activePointerId = null;
+        audio.playPop(1.1);
+        this.onConfirm();
+      }
+    } else if (this.holdTime > 0) {
+      this.holdTime = Math.max(0, this.holdTime - dt * 2.5);
+    }
+  }
+
+  public render(ctx: CanvasRenderingContext2D): void {
+    const progress = this.holdTime / this.holdDuration;
+    drawHomeButton(ctx, this.bounds.x, this.bounds.y, this.bounds.r, progress);
+  }
 }
 
 export function drawNextButton(
@@ -368,7 +485,8 @@ export const END_HOME_BTN: CircleButton = { x: 755, y: 425, r: 86 };
 export function drawEndDishButtons(
   ctx: CanvasRenderingContext2D,
   time: number,
-  drawThumb: (ctx: CanvasRenderingContext2D, x: number, y: number, r: number) => void
+  drawThumb: (ctx: CanvasRenderingContext2D, x: number, y: number, r: number) => void,
+  spriteKey?: SpriteKey
 ): void {
   const pulse = 1 + Math.sin(time * 4) * 0.04;
   const starBob = Math.sin(time * 3.5) * 8;
@@ -424,7 +542,12 @@ export function drawEndDishButtons(
   ctx.fill();
   ctx.stroke();
 
-  drawThumb(ctx, 0, 0, 48);
+  const sprite = spriteKey ? getSprite(spriteKey) : null;
+  if (sprite) {
+    ctx.drawImage(sprite, -58, -58, 116, 116);
+  } else {
+    drawThumb(ctx, 0, 0, 48);
+  }
 
   // Replay arrow badge
   ctx.fillStyle = '#FFFFFF';

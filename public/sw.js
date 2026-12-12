@@ -1,11 +1,19 @@
-const CACHE_NAME = 'marcade-kitchen-v2';
+const CACHE_NAME = 'marcade-kitchen-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icon.svg',
   './icon-180.png',
-  './icon-512.png'
+  './icon-512.png',
+  './sprites/kitchen-bg.png',
+  './sprites/dish-pizza.png',
+  './sprites/dish-burger.png',
+  './sprites/dish-cake.png',
+  './sprites/dish-icecream.png',
+  './sprites/dish-borscht.png',
+  './sprites/dish-pancakes.png',
+  './sprites/teddy-chef.png'
 ];
 
 self.addEventListener('install', (event) => {

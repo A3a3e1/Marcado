@@ -104,7 +104,7 @@ export class EatStep implements PizzaStep {
         scale
       });
     } else {
-      drawEndDishButtons(ctx, this.time, drawPizzaIcon);
+      drawEndDishButtons(ctx, this.time, drawPizzaIcon, 'dish-pizza');
     }
   }
 

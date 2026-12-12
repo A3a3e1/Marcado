@@ -461,7 +461,7 @@ export class PancakeEatStep implements DishStep {
         bitesTaken: this.bitesTaken
       });
     } else {
-      drawEndDishButtons(ctx, this.time, drawPancakeIcon);
+      drawEndDishButtons(ctx, this.time, drawPancakeIcon, 'dish-pancakes');
     }
   }
 

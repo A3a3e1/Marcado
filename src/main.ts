@@ -11,8 +11,11 @@ import { IdleHint } from './engine/hint';
 import { InputListener, InputManager, PointerState } from './engine/input';
 import { ParticleSystem } from './engine/particles';
 import { Scene, SceneManager } from './engine/scene';
+import { preloadAllSprites } from './engine/sprites';
 import { Viewport } from './engine/viewport';
 import { DishId, MenuScene } from './scenes/MenuScene';
+
+preloadAllSprites();
 
 const canvas = document.getElementById('game');
 if (!(canvas instanceof HTMLCanvasElement)) {

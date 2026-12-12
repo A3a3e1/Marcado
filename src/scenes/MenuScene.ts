@@ -10,6 +10,7 @@ import { IdleHint } from '../engine/hint';
 import { PointerState } from '../engine/input';
 import { ParticleSystem } from '../engine/particles';
 import { Scene } from '../engine/scene';
+import { getSprite, SpriteKey } from '../engine/sprites';
 import { Viewport } from '../engine/viewport';
 
 export type DishId = 'pizza' | 'burger' | 'cake' | 'icecream' | 'borscht' | 'pancakes';
@@ -168,25 +169,39 @@ function drawDishCard(ctx: CanvasRenderingContext2D, card: DishCard, time: numbe
   ctx.fill();
   ctx.stroke();
 
-  switch (card.id) {
-    case 'pizza':
-      drawPizzaIcon(ctx, 0, -6, 76);
-      break;
-    case 'burger':
-      drawBurgerIcon(ctx, 0, -4, 72);
-      break;
-    case 'cake':
-      drawCakeIcon(ctx, 0, 6, 70);
-      break;
-    case 'icecream':
-      drawIceCreamIcon(ctx, 0, 6, 70);
-      break;
-    case 'borscht':
-      drawBorschtIcon(ctx, 0, -6, 76);
-      break;
-    case 'pancakes':
-      drawPancakeIcon(ctx, 0, 2, 72);
-      break;
+  const spriteMap: Record<DishId, SpriteKey> = {
+    pizza: 'dish-pizza',
+    burger: 'dish-burger',
+    cake: 'dish-cake',
+    icecream: 'dish-icecream',
+    borscht: 'dish-borscht',
+    pancakes: 'dish-pancakes'
+  };
+
+  const sprite = getSprite(spriteMap[card.id]);
+  if (sprite) {
+    ctx.drawImage(sprite, -88, -94, 176, 176);
+  } else {
+    switch (card.id) {
+      case 'pizza':
+        drawPizzaIcon(ctx, 0, -6, 76);
+        break;
+      case 'burger':
+        drawBurgerIcon(ctx, 0, -4, 72);
+        break;
+      case 'cake':
+        drawCakeIcon(ctx, 0, 6, 70);
+        break;
+      case 'icecream':
+        drawIceCreamIcon(ctx, 0, 6, 70);
+        break;
+      case 'borscht':
+        drawBorschtIcon(ctx, 0, -6, 76);
+        break;
+      case 'pancakes':
+        drawPancakeIcon(ctx, 0, 2, 72);
+        break;
+    }
   }
 
   // Cute small green play pill badge at bottom-right corner

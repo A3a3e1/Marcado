@@ -447,7 +447,7 @@ export class BorschtEatStep implements DishStep {
       // Animated wooden spoon scooping borscht to character's mouth
       drawEatingSpoon(ctx, this.spoonAnim);
     } else {
-      drawEndDishButtons(ctx, this.time, drawBorschtIcon);
+      drawEndDishButtons(ctx, this.time, drawBorschtIcon, 'dish-borscht');
     }
   }
 

@@ -436,7 +436,7 @@ export class IceCreamEatStep implements DishStep {
       const scale = 1.08 + Math.sin(this.bounce * Math.PI * 3) * 0.06 * this.bounce;
       drawFullIceCream(ctx, this.state, ICE_EAT_X, 415, scale, this.eatenScoops);
     } else {
-      drawEndDishButtons(ctx, this.time, drawIceCreamIcon);
+      drawEndDishButtons(ctx, this.time, drawIceCreamIcon, 'dish-icecream');
     }
   }
 

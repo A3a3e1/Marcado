@@ -536,7 +536,7 @@ export class CakeEatStep implements DishStep {
         bitesTaken: this.bitesTaken
       });
     } else {
-      drawEndDishButtons(ctx, this.time, drawCakeIcon);
+      drawEndDishButtons(ctx, this.time, drawCakeIcon, 'dish-cake');
     }
   }
 

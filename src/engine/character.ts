@@ -1,3 +1,5 @@
+import { getSprite } from './sprites';
+
 export type CharacterMood = 'idle' | 'eating' | 'blowing' | 'celebrate';
 
 export class TastingCharacter {
@@ -43,22 +45,80 @@ export class TastingCharacter {
     const isCelebrating = this.mood === 'celebrate';
 
     const bob = isCelebrating
-      ? Math.abs(Math.sin(this.time * 7)) * -22
-      : Math.sin(this.time * 2.4) * 5;
-    const tilt = isCelebrating ? Math.sin(this.time * 7) * 0.06 : 0;
+      ? Math.abs(Math.sin(this.time * 7)) * -24
+      : isEating
+        ? Math.sin(this.time * 18) * 6
+        : Math.sin(this.time * 2.4) * 5;
+    const tilt = isCelebrating
+      ? Math.sin(this.time * 7) * 0.07
+      : isEating
+        ? Math.sin(this.time * 14) * 0.04
+        : 0;
 
+    const sprite = getSprite('teddy-chef');
+    if (sprite) {
+      const chewStretch = isEating ? 1 + Math.sin(this.time * 22) * 0.05 : 1 + Math.sin(this.time * 2.4) * 0.015;
+      const sx = scale * chewStretch;
+      const sy = scale * (2 - chewStretch);
+
+      ctx.save();
+      ctx.translate(x, y + bob);
+      ctx.rotate(tilt);
+      ctx.scale(sx, sy);
+
+      // Shadow on counter
+      ctx.fillStyle = 'rgba(93, 64, 55, 0.16)';
+      ctx.beginPath();
+      ctx.ellipse(0, 148 - bob * 0.4, 98, 22, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.drawImage(sprite, -155, -165, 310, 310);
+
+      // Animated wind puff lines when blowing candles
+      if (isBlowing) {
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.lineWidth = 4;
+        ctx.lineCap = 'round';
+        for (const [wy, len] of [
+          [-24, 52],
+          [-10, 68],
+          [4, 48]
+        ]) {
+          ctx.beginPath();
+          ctx.moveTo(-75, wy);
+          ctx.quadraticCurveTo(-75 - len * 0.5, wy - 8, -75 - len, wy);
+          ctx.stroke();
+        }
+      }
+
+      // Celebratory little sparkle stars around teddy chef
+      if (isCelebrating || isEating) {
+        ctx.fillStyle = '#FFD166';
+        for (let i = 0; i < 3; i++) {
+          const a = this.time * 3 + i * 2.1;
+          const ox = Math.cos(a) * 120;
+          const oy = -110 + Math.sin(a * 1.4) * 28;
+          ctx.beginPath();
+          ctx.arc(ox, oy, isCelebrating ? 7 : 5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+      return;
+    }
+
+    // Fallback procedural teddy while PNG loads
     ctx.save();
     ctx.translate(x, y + bob);
     ctx.rotate(tilt);
     ctx.scale(scale, scale);
 
-    // Shadow on counter
     ctx.fillStyle = 'rgba(93, 64, 55, 0.16)';
     ctx.beginPath();
     ctx.ellipse(0, 138 - bob * 0.4, 96, 22, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Cute teddy body + blue chef apron
     ctx.fillStyle = '#C98A55';
     ctx.strokeStyle = '#6D4322';
     ctx.lineWidth = 5;
@@ -67,7 +127,6 @@ export class TastingCharacter {
     ctx.fill();
     ctx.stroke();
 
-    // White apron bib
     ctx.fillStyle = '#FFFFFF';
     ctx.strokeStyle = '#CFD8DC';
     ctx.lineWidth = 3.5;
@@ -76,23 +135,6 @@ export class TastingCharacter {
     ctx.fill();
     ctx.stroke();
 
-    // Ears
-    for (const side of [-1, 1]) {
-      ctx.fillStyle = '#C98A55';
-      ctx.strokeStyle = '#6D4322';
-      ctx.lineWidth = 5;
-      ctx.beginPath();
-      ctx.arc(side * 66, -72, 28, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#F3C7A4';
-      ctx.beginPath();
-      ctx.arc(side * 66, -72, 15, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Round teddy head
     ctx.fillStyle = '#D99B66';
     ctx.strokeStyle = '#6D4322';
     ctx.lineWidth = 5;
@@ -100,130 +142,6 @@ export class TastingCharacter {
     ctx.arc(0, -24, 82, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-
-    // White chef hat
-    ctx.save();
-    ctx.translate(0, -104);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.strokeStyle = '#B0BEC5';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.arc(-28, -16, 24, 0, Math.PI * 2);
-    ctx.arc(28, -16, 24, 0, Math.PI * 2);
-    ctx.arc(0, -26, 28, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.roundRect(-44, -8, 88, 26, 8);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-
-    // Snout patch
-    ctx.fillStyle = '#F7DEC3';
-    ctx.beginPath();
-    ctx.ellipse(0, -2, 38, 28, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Rosy cheeks
-    const cheekSize = isEating || isBlowing ? 18 : 13;
-    ctx.fillStyle = 'rgba(255, 115, 130, 0.55)';
-    ctx.beginPath();
-    ctx.ellipse(-46, -6, cheekSize, cheekSize * 0.72, 0, 0, Math.PI * 2);
-    ctx.ellipse(46, -6, cheekSize, cheekSize * 0.72, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Eyes (blinking in idle, happy ^ ^ when eating or celebrating)
-    const isBlinking = this.mood === 'idle' && Math.sin(this.time * 1.4) > 0.96;
-    ctx.strokeStyle = '#3E2723';
-    ctx.fillStyle = '#3E2723';
-    ctx.lineWidth = 4.5;
-    ctx.lineCap = 'round';
-    if (isEating || isCelebrating) {
-      for (const side of [-1, 1]) {
-        ctx.beginPath();
-        ctx.arc(side * 30, -28, 10, Math.PI + 0.3, -0.3);
-        ctx.stroke();
-      }
-    } else if (isBlinking) {
-      for (const side of [-1, 1]) {
-        ctx.beginPath();
-        ctx.moveTo(side * 30 - 9, -30);
-        ctx.lineTo(side * 30 + 9, -30);
-        ctx.stroke();
-      }
-    } else {
-      for (const side of [-1, 1]) {
-        ctx.beginPath();
-        ctx.arc(side * 30, -32, 8.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#FFFFFF';
-        ctx.beginPath();
-        ctx.arc(side * 30 - 3, -35, 3, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#3E2723';
-      }
-    }
-
-    // Cute dark nose
-    ctx.fillStyle = '#4E342E';
-    ctx.beginPath();
-    ctx.ellipse(0, -14, 12, 8, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Mouth
-    if (isBlowing) {
-      ctx.fillStyle = '#FF7043';
-      ctx.strokeStyle = '#4E342E';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.arc(0, 6, 8, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    } else if (isEating) {
-      const chewOpen = (Math.sin(this.time * 22) + 1) * 0.5;
-      ctx.fillStyle = '#D84315';
-      ctx.strokeStyle = '#4E342E';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.ellipse(0, 5, 16, 4 + chewOpen * 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    } else if (isCelebrating) {
-      ctx.fillStyle = '#E55353';
-      ctx.strokeStyle = '#4E342E';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, 20, 0.1, Math.PI - 0.1);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    } else {
-      ctx.strokeStyle = '#4E342E';
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(-8, 2, 8, 0.1, Math.PI - 0.1);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(8, 2, 8, 0.1, Math.PI - 0.1);
-      ctx.stroke();
-    }
-
-    // Paws
-    for (const side of [-1, 1]) {
-      const pawLift = isCelebrating
-        ? -45 + Math.sin(this.time * 10 + side) * 12
-        : isEating
-          ? -14 + Math.sin(this.time * 16 + side) * 8
-          : 0;
-      ctx.fillStyle = '#D99B66';
-      ctx.strokeStyle = '#6D4322';
-      ctx.lineWidth = 4.5;
-      ctx.beginPath();
-      ctx.arc(side * 78, 72 + pawLift, 24, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-    }
 
     ctx.restore();
   }
