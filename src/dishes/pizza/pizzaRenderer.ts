@@ -1,3 +1,4 @@
+import { getSprite, SpriteKey } from '../../engine/sprites';
 import { PizzaState, ToppingType } from './pizzaState';
 
 export interface PizzaDrawOptions {
@@ -207,10 +208,26 @@ export function drawWholeIngredient(
   scale = 1,
   rotation = 0
 ): void {
+  const spriteMap: Record<ToppingType, SpriteKey> = {
+    pepperoni: 'ing-pepperoni',
+    tomato: 'ing-tomato',
+    cheese: 'ing-cheese',
+    mushroom: 'ing-mushroom',
+    olive: 'ing-olive'
+  };
+  const sprite = getSprite(spriteMap[type]);
+
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rotation);
   ctx.scale(scale, scale);
+
+  if (sprite) {
+    const size = type === 'olive' ? 76 : 90;
+    ctx.drawImage(sprite, -size * 0.5, -size * 0.5, size, size);
+    ctx.restore();
+    return;
+  }
 
   switch (type) {
     case 'pepperoni': {
@@ -369,11 +386,27 @@ export function drawSlicedIngredient(
   rotation = 0,
   bakeProgress = 0
 ): void {
+  const spriteMap: Record<ToppingType, SpriteKey> = {
+    pepperoni: 'ing-pepperoni',
+    tomato: 'ing-tomato-slice',
+    cheese: 'ing-cheese',
+    mushroom: 'ing-mushroom',
+    olive: 'ing-olive'
+  };
+  const sprite = getSprite(spriteMap[type]);
+
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rotation);
   const meltExpand = type === 'cheese' ? 1 + bakeProgress * 0.24 : 1;
   ctx.scale(scale * meltExpand, scale * meltExpand);
+
+  if (sprite) {
+    const size = type === 'olive' ? 34 : type === 'cheese' ? 50 : 46;
+    ctx.drawImage(sprite, -size * 0.5, -size * 0.5, size, size);
+    ctx.restore();
+    return;
+  }
 
   switch (type) {
     case 'pepperoni': {

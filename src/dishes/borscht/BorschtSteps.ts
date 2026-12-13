@@ -13,6 +13,7 @@ import {
   drawBorschtBowl,
   drawBorschtIcon,
   drawBorschtVeggieSlice,
+  drawDillSprig,
   drawEnamelPot
 } from './borschtRenderer';
 import { BORSCHT_VEGGIES, BorschtState, BorschtVeggieType } from './borschtState';
@@ -427,21 +428,8 @@ export class BorschtEatStep implements DishStep {
       ctx.arc(0, 0, DILL_BTN.r, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#52B788';
-      for (const [dx, dy, a] of [
-        [-14, -6, 0.4],
-        [12, 6, -0.5],
-        [-4, 14, 0.2],
-        [8, -12, 0.8]
-      ]) {
-        ctx.save();
-        ctx.translate(dx, dy);
-        ctx.rotate(a);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 14, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
+      drawDillSprig(ctx, -6, 6, 1.35, -0.2);
+      drawDillSprig(ctx, 8, -6, 1.25, 0.4);
       ctx.restore();
 
       // Animated wooden spoon scooping borscht to character's mouth

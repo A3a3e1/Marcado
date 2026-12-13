@@ -6,7 +6,20 @@ export type SpriteKey =
   | 'dish-icecream'
   | 'dish-borscht'
   | 'dish-pancakes'
-  | 'teddy-chef';
+  | 'teddy-chef'
+  | 'ing-pepperoni'
+  | 'ing-tomato'
+  | 'ing-tomato-slice'
+  | 'ing-cheese'
+  | 'ing-mushroom'
+  | 'ing-olive'
+  | 'ing-patty'
+  | 'ing-lettuce'
+  | 'ing-pickle'
+  | 'ing-beet'
+  | 'ing-carrot'
+  | 'ing-potato'
+  | 'ing-cabbage';
 
 const SPRITE_PATHS: Record<SpriteKey, string> = {
   'kitchen-bg': './sprites/kitchen-bg.png',
@@ -16,7 +29,20 @@ const SPRITE_PATHS: Record<SpriteKey, string> = {
   'dish-icecream': './sprites/dish-icecream.png',
   'dish-borscht': './sprites/dish-borscht.png',
   'dish-pancakes': './sprites/dish-pancakes.png',
-  'teddy-chef': './sprites/teddy-chef.png'
+  'teddy-chef': './sprites/teddy-chef.png',
+  'ing-pepperoni': './sprites/ing-pepperoni.png',
+  'ing-tomato': './sprites/ing-tomato.png',
+  'ing-tomato-slice': './sprites/ing-tomato-slice.png',
+  'ing-cheese': './sprites/ing-cheese.png',
+  'ing-mushroom': './sprites/ing-mushroom.png',
+  'ing-olive': './sprites/ing-olive.png',
+  'ing-patty': './sprites/ing-patty.png',
+  'ing-lettuce': './sprites/ing-lettuce.png',
+  'ing-pickle': './sprites/ing-pickle.png',
+  'ing-beet': './sprites/ing-beet.png',
+  'ing-carrot': './sprites/ing-carrot.png',
+  'ing-potato': './sprites/ing-potato.png',
+  'ing-cabbage': './sprites/ing-cabbage.png'
 };
 
 const cache = new Map<SpriteKey, HTMLImageElement>();

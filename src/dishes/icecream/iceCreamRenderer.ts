@@ -139,8 +139,12 @@ export function drawScoop(
   ctx.save();
   ctx.translate(x, y);
 
-  // Ruffled bottom scoop skirt
-  ctx.fillStyle = main;
+  // Ruffled bottom scoop skirt with 3D radial shading
+  const scoopGrad = ctx.createRadialGradient(-r * 0.3, -r * 0.35, r * 0.1, 0, 0, r * 1.1);
+  scoopGrad.addColorStop(0, '#FFFFFF');
+  scoopGrad.addColorStop(0.25, main);
+  scoopGrad.addColorStop(1, shade);
+  ctx.fillStyle = scoopGrad;
   ctx.strokeStyle = shade;
   ctx.lineWidth = 4;
   ctx.beginPath();
@@ -153,7 +157,7 @@ export function drawScoop(
   ctx.stroke();
 
   // Glossy highlight
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
   ctx.beginPath();
   ctx.ellipse(-r * 0.32, -r * 0.34, r * 0.24, r * 0.14, -0.5, 0, Math.PI * 2);
   ctx.fill();
@@ -185,37 +189,63 @@ export function drawIceToppingItem(
 
   switch (type) {
     case 'syrup': {
-      ctx.fillStyle = '#6D3B2E';
+      ctx.fillStyle = '#FFD166';
+      ctx.strokeStyle = '#78350F';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(-7, -19);
+      ctx.lineTo(7, -19);
+      ctx.lineTo(3, -35);
+      ctx.lineTo(-3, -35);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      const bGrad = ctx.createLinearGradient(-16, 0, 16, 0);
+      bGrad.addColorStop(0, '#5D3227');
+      bGrad.addColorStop(0.35, '#8D5547');
+      bGrad.addColorStop(1, '#4A251B');
+      ctx.fillStyle = bGrad;
       ctx.strokeStyle = '#3E2723';
-      ctx.lineWidth = 3.5;
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.roundRect(-16, -20, 32, 44, 10);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#FFD166';
+
+      ctx.fillStyle = '#FFF8F0';
       ctx.beginPath();
-      ctx.moveTo(-8, -20);
-      ctx.lineTo(8, -20);
-      ctx.lineTo(3, -36);
-      ctx.lineTo(-3, -36);
-      ctx.closePath();
+      ctx.roundRect(-10, -7, 20, 18, 5);
+      ctx.fill();
+      ctx.fillStyle = '#6D3B2E';
+      ctx.beginPath();
+      ctx.arc(0, 2, 5.5, 0, Math.PI * 2);
       ctx.fill();
       break;
     }
     case 'cherry': {
       ctx.strokeStyle = '#4CAF50';
       ctx.lineWidth = 3.5;
+      ctx.lineCap = 'round';
       ctx.beginPath();
       ctx.moveTo(0, -4);
       ctx.quadraticCurveTo(6, -24, 16, -28);
       ctx.stroke();
-      ctx.fillStyle = '#D90429';
-      ctx.strokeStyle = '#780000';
-      ctx.lineWidth = 3;
+      const cGrad = ctx.createRadialGradient(-5, -1, 2, 0, 4, 16);
+      cGrad.addColorStop(0, '#FF4D6D');
+      cGrad.addColorStop(0.55, '#D90429');
+      cGrad.addColorStop(1, '#800F2F');
+      ctx.fillStyle = cGrad;
+      ctx.strokeStyle = '#6B0018';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(0, 4, 16, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath();
+      ctx.ellipse(-5, -2, 5, 3, -0.5, 0, Math.PI * 2);
+      ctx.fill();
       break;
     }
     case 'sprinkles': {
@@ -229,9 +259,17 @@ export function drawIceToppingItem(
         ctx.save();
         ctx.translate(px, py);
         ctx.rotate(a);
+        ctx.fillStyle = 'rgba(93, 64, 55, 0.2)';
+        ctx.beginPath();
+        ctx.roundRect(-8, -1, 16, 6, 3);
+        ctx.fill();
         ctx.fillStyle = cols[idx % cols.length];
         ctx.beginPath();
         ctx.roundRect(-8, -3, 16, 6, 3);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.beginPath();
+        ctx.roundRect(-6, -2.5, 11, 2, 1);
         ctx.fill();
         ctx.restore();
       });
@@ -239,14 +277,18 @@ export function drawIceToppingItem(
     }
     case 'wafer': {
       ctx.rotate(0.35);
-      ctx.fillStyle = '#E6A964';
-      ctx.strokeStyle = '#8A5224';
+      const wGrad = ctx.createLinearGradient(-8, 0, 8, 0);
+      wGrad.addColorStop(0, '#D9934C');
+      wGrad.addColorStop(0.4, '#F5C487');
+      wGrad.addColorStop(1, '#B87230');
+      ctx.fillStyle = wGrad;
+      ctx.strokeStyle = '#7A441A';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.roundRect(-8, -32, 16, 64, 6);
       ctx.fill();
       ctx.stroke();
-      ctx.strokeStyle = '#6D3B2E';
+      ctx.strokeStyle = '#5D3227';
       ctx.lineWidth = 4;
       ctx.beginPath();
       ctx.moveTo(-6, -18);
@@ -257,16 +299,19 @@ export function drawIceToppingItem(
       break;
     }
     case 'marshmallow': {
-      ctx.fillStyle = '#FFFFFF';
-      ctx.strokeStyle = '#F2B5D4';
-      ctx.lineWidth = 3;
-      for (const [mx, my] of [
-        [-12, 4],
-        [12, 6],
-        [0, -10]
-      ]) {
+      for (const [mx, my, col] of [
+        [-12, 5, '#FFFFFF'],
+        [12, 6, '#FFE5EC'],
+        [0, -10, '#FFF8E7']
+      ] as const) {
+        const mGrad = ctx.createRadialGradient(mx - 3, my - 4, 2, mx, my, 12);
+        mGrad.addColorStop(0, '#FFFFFF');
+        mGrad.addColorStop(1, col === '#FFFFFF' ? '#F3E5F5' : col);
+        ctx.fillStyle = mGrad;
+        ctx.strokeStyle = '#E6A8C4';
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.roundRect(mx - 10, my - 9, 20, 18, 6);
+        ctx.roundRect(mx - 10, my - 9, 20, 18, 7);
         ctx.fill();
         ctx.stroke();
       }

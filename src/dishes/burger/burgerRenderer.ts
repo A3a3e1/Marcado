@@ -1,3 +1,4 @@
+import { getSprite, SpriteKey } from '../../engine/sprites';
 import { BurgerLayerType, BurgerState } from './burgerState';
 
 export function drawBurgerIcon(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
@@ -72,9 +73,23 @@ export function drawBurgerIngredientWhole(
   y: number,
   scale = 1
 ): void {
+  const spriteMap: Record<'tomato' | 'lettuce' | 'cheese' | 'pickle', SpriteKey> = {
+    tomato: 'ing-tomato',
+    lettuce: 'ing-lettuce',
+    cheese: 'ing-cheese',
+    pickle: 'ing-pickle'
+  };
+  const sprite = getSprite(spriteMap[id]);
+
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
+
+  if (sprite) {
+    ctx.drawImage(sprite, -45, -45, 90, 90);
+    ctx.restore();
+    return;
+  }
 
   switch (id) {
     case 'tomato': {
@@ -146,12 +161,37 @@ export function drawBurgerIngredientSlice(
   x: number,
   y: number,
   scale = 1,
-  rot = 0
+  rot = 0,
+  inStack = false
 ): void {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rot);
   ctx.scale(scale, scale);
+
+  if (id !== 'sauce') {
+    const spriteMap: Record<Exclude<BurgerLayerType, 'sauce'>, SpriteKey> = {
+      patty: 'ing-patty',
+      cheese: 'ing-cheese',
+      tomato: 'ing-tomato-slice',
+      lettuce: 'ing-lettuce',
+      pickle: 'ing-pickle'
+    };
+    const sprite = getSprite(spriteMap[id]);
+    if (sprite) {
+      if (inStack) {
+        // Side-stacked aspect on the burger tower
+        const w = id === 'lettuce' ? 92 : 84;
+        const h = id === 'patty' ? 42 : id === 'lettuce' ? 38 : 30;
+        ctx.drawImage(sprite, -w * 0.5, -h * 0.5, w, h);
+      } else {
+        const size = id === 'patty' ? 84 : 74;
+        ctx.drawImage(sprite, -size * 0.5, -size * 0.5, size, size);
+      }
+      ctx.restore();
+      return;
+    }
+  }
 
   switch (id) {
     case 'patty': {
@@ -225,13 +265,56 @@ export function drawBurgerIngredientSlice(
       break;
     }
     case 'sauce': {
-      ctx.fillStyle = '#E63946';
-      ctx.strokeStyle = '#9E1F29';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect(-34, -6, 68, 12, 6);
-      ctx.fill();
-      ctx.stroke();
+      if (inStack) {
+        // Glossy wavy ketchup ribbon on burger
+        ctx.fillStyle = '#E63946';
+        ctx.strokeStyle = '#9E1F29';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-36, 2);
+        ctx.bezierCurveTo(-22, -9, -10, 9, 4, -5);
+        ctx.bezierCurveTo(18, -11, 26, 8, 36, 0);
+        ctx.lineTo(36, 7);
+        ctx.bezierCurveTo(24, 14, 16, -2, 4, 4);
+        ctx.bezierCurveTo(-10, 16, -22, 0, -36, 9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Cute shaded red ketchup squeeze bottle in bowl
+        ctx.fillStyle = '#B71C1C';
+        ctx.beginPath();
+        ctx.moveTo(-6, -20);
+        ctx.lineTo(6, -20);
+        ctx.lineTo(2, -33);
+        ctx.lineTo(-2, -33);
+        ctx.closePath();
+        ctx.fill();
+
+        const bGrad = ctx.createLinearGradient(-16, 0, 16, 0);
+        bGrad.addColorStop(0, '#D32F2F');
+        bGrad.addColorStop(0.35, '#FF5252');
+        bGrad.addColorStop(1, '#B71C1C');
+        ctx.fillStyle = bGrad;
+        ctx.strokeStyle = '#7F0000';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-16, -20, 32, 46, 10);
+        ctx.fill();
+        ctx.stroke();
+
+        // White label emblem with tiny tomato
+        ctx.fillStyle = '#FFF8F0';
+        ctx.beginPath();
+        ctx.roundRect(-11, -8, 22, 22, 6);
+        ctx.fill();
+        ctx.fillStyle = '#E53935';
+        ctx.beginPath();
+        ctx.arc(0, 4, 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#4CAF50';
+        ctx.fillRect(-3, -4, 6, 3);
+      }
       break;
     }
   }
@@ -291,7 +374,7 @@ export function drawBurgerStack(
     ctx.save();
     ctx.translate(0, currentY);
     ctx.scale(3.1 * (1 + bounce), 3.1 * (1 - bounce * 0.6));
-    drawBurgerIngredientSlice(ctx, layer.type, 0, 0, 1, 0);
+    drawBurgerIngredientSlice(ctx, layer.type, 0, 0, 1, 0, true);
     ctx.restore();
     currentY -= layerHeight;
   }

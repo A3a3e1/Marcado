@@ -1,3 +1,4 @@
+import { getSprite, SpriteKey } from '../../engine/sprites';
 import { BorschtState, BorschtVeggieType } from './borschtState';
 
 function lerpColor(hexA: string, hexB: string, t: number): string {
@@ -60,9 +61,24 @@ export function drawBorschtVeggieWhole(
   y: number,
   scale = 1
 ): void {
+  const spriteMap: Record<BorschtVeggieType, SpriteKey> = {
+    beet: 'ing-beet',
+    carrot: 'ing-carrot',
+    potato: 'ing-potato',
+    cabbage: 'ing-cabbage',
+    tomato: 'ing-tomato'
+  };
+  const sprite = getSprite(spriteMap[type]);
+
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
+
+  if (sprite) {
+    ctx.drawImage(sprite, -46, -46, 92, 92);
+    ctx.restore();
+    return;
+  }
 
   switch (type) {
     case 'beet': {
@@ -163,10 +179,25 @@ export function drawBorschtVeggieSlice(
   scale = 1,
   rot = 0
 ): void {
+  const spriteMap: Record<BorschtVeggieType, SpriteKey> = {
+    beet: 'ing-beet',
+    carrot: 'ing-carrot',
+    potato: 'ing-potato',
+    cabbage: 'ing-cabbage',
+    tomato: 'ing-tomato-slice'
+  };
+  const sprite = getSprite(spriteMap[type]);
+
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rot);
   ctx.scale(scale, scale);
+
+  if (sprite) {
+    ctx.drawImage(sprite, -22, -22, 44, 44);
+    ctx.restore();
+    return;
+  }
 
   switch (type) {
     case 'beet': {
@@ -388,20 +419,50 @@ export function drawBorschtBowl(
     }
 
     if (state.hasDill) {
-      ctx.fillStyle = '#52B788';
-      for (const [dx, dy, a] of [
-        [-14, -4, 0.3],
-        [10, 4, -0.5],
-        [2, -8, 0.8]
-      ]) {
-        ctx.save();
-        ctx.translate(dx, soupY + dy);
-        ctx.rotate(a);
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 14, 5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
+      drawDillSprig(ctx, -6, soupY - 4, 0.9, -0.2);
+      drawDillSprig(ctx, 10, soupY + 4, 0.85, 0.45);
+    }
+  }
+
+  ctx.restore();
+}
+
+export function drawDillSprig(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  scale = 1,
+  rot = 0
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rot);
+  ctx.scale(scale, scale);
+
+  // Main stem
+  ctx.strokeStyle = '#2D6A4F';
+  ctx.lineWidth = 3;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-18, 12);
+  ctx.quadraticCurveTo(-2, 0, 18, -14);
+  ctx.stroke();
+
+  // Feathery dill fronds
+  ctx.strokeStyle = '#52B788';
+  ctx.lineWidth = 2.2;
+  for (let i = -2; i <= 2; i++) {
+    const bx = i * 6;
+    const by = -i * 4.5;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo(bx + side * 6, by - 8, bx + side * 12, by - 12);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(bx, by);
+      ctx.quadraticCurveTo(bx + side * 9, by - 2, bx + side * 14, by - 5);
+      ctx.stroke();
     }
   }
 

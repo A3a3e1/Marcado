@@ -8,6 +8,7 @@ import {
   hitTestCircle
 } from '../../engine/drawing';
 import { PointerState } from '../../engine/input';
+import { getSprite } from '../../engine/sprites';
 import { DishStep, FlowContext } from '../shared/StepTypes';
 import { drawBurgerIcon, drawBurgerIngredientSlice, drawBurgerStack } from './burgerRenderer';
 import { BURGER_LAYERS, BurgerLayerType, BurgerState } from './burgerState';
@@ -151,23 +152,34 @@ export class FryPattyStep implements DishStep {
     ctx.translate(PAN_X, PAN_Y - 8 - arcY);
     ctx.scale(1, Math.max(0.25, Math.abs(scaleY)));
 
-    ctx.fillStyle = pattyColor;
-    ctx.strokeStyle = '#4A2212';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.ellipse(0, 0, 122, 62, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-
-    if (this.state.pattyFlipped) {
-      ctx.strokeStyle = '#3B180B';
-      ctx.lineWidth = 7;
-      ctx.lineCap = 'round';
-      for (const sx of [-55, 0, 55]) {
+    const pattySprite = getSprite('ing-patty');
+    if (pattySprite) {
+      ctx.drawImage(pattySprite, -125, -82, 250, 164);
+      if (!this.state.pattyFlipped && this.state.pattyCooked < 0.7) {
+        ctx.fillStyle = `rgba(255, 165, 150, ${(0.7 - this.state.pattyCooked) * 0.32})`;
         ctx.beginPath();
-        ctx.moveTo(sx - 18, -32);
-        ctx.lineTo(sx + 18, 32);
-        ctx.stroke();
+        ctx.ellipse(0, 0, 112, 56, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else {
+      ctx.fillStyle = pattyColor;
+      ctx.strokeStyle = '#4A2212';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 122, 62, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (this.state.pattyFlipped) {
+        ctx.strokeStyle = '#3B180B';
+        ctx.lineWidth = 7;
+        ctx.lineCap = 'round';
+        for (const sx of [-55, 0, 55]) {
+          ctx.beginPath();
+          ctx.moveTo(sx - 18, -32);
+          ctx.lineTo(sx + 18, 32);
+          ctx.stroke();
+        }
       }
     }
     ctx.restore();

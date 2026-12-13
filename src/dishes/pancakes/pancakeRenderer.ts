@@ -53,33 +53,70 @@ export function drawPancakeToppingItem(
 
   switch (type) {
     case 'syrup': {
-      ctx.fillStyle = '#D97706';
+      ctx.fillStyle = '#92400E';
+      ctx.beginPath();
+      ctx.roundRect(-7, -30, 14, 12, 4);
+      ctx.fill();
+
+      const syGrad = ctx.createLinearGradient(-16, 0, 16, 0);
+      syGrad.addColorStop(0, '#B45309');
+      syGrad.addColorStop(0.4, '#F59E0B');
+      syGrad.addColorStop(1, '#92400E');
+      ctx.fillStyle = syGrad;
       ctx.strokeStyle = '#78350F';
-      ctx.lineWidth = 3.5;
+      ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.roundRect(-16, -20, 32, 44, 10);
       ctx.fill();
       ctx.stroke();
-      ctx.fillStyle = '#FBBF24';
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
       ctx.beginPath();
-      ctx.arc(0, 2, 9, 0, Math.PI * 2);
+      ctx.roundRect(-11, -14, 6, 30, 3);
+      ctx.fill();
+
+      ctx.fillStyle = '#FEF3C7';
+      ctx.beginPath();
+      ctx.roundRect(-10, -4, 20, 16, 4);
+      ctx.fill();
+      ctx.fillStyle = '#F59E0B';
+      ctx.beginPath();
+      ctx.arc(0, 4, 5, 0, Math.PI * 2);
       ctx.fill();
       break;
     }
     case 'butter': {
-      ctx.fillStyle = '#FFE066';
-      ctx.strokeStyle = '#D99B1E';
+      ctx.fillStyle = 'rgba(180, 120, 30, 0.25)';
+      ctx.beginPath();
+      ctx.roundRect(-22, -9, 44, 28, 7);
+      ctx.fill();
+
+      const buGrad = ctx.createLinearGradient(0, -14, 0, 14);
+      buGrad.addColorStop(0, '#FFF59D');
+      buGrad.addColorStop(0.5, '#FFE066');
+      buGrad.addColorStop(1, '#FBC02D');
+      ctx.fillStyle = buGrad;
+      ctx.strokeStyle = '#C98A1C';
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.roundRect(-22, -14, 44, 28, 6);
+      ctx.roundRect(-22, -14, 44, 28, 7);
       ctx.fill();
       ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath();
+      ctx.roundRect(-16, -10, 26, 6, 3);
+      ctx.fill();
       break;
     }
     case 'strawberry': {
-      ctx.fillStyle = '#EF473A';
-      ctx.strokeStyle = '#9E231B';
-      ctx.lineWidth = 3;
+      const sGrad = ctx.createRadialGradient(-4, -3, 2, 0, 2, 22);
+      sGrad.addColorStop(0, '#FF758F');
+      sGrad.addColorStop(0.65, '#EF473A');
+      sGrad.addColorStop(1, '#9E231B');
+      ctx.fillStyle = sGrad;
+      ctx.strokeStyle = '#7A1120';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(0, 20);
       ctx.quadraticCurveTo(20, 2, 15, -13);
@@ -87,6 +124,17 @@ export function drawPancakeToppingItem(
       ctx.quadraticCurveTo(-20, 2, 0, 20);
       ctx.fill();
       ctx.stroke();
+
+      ctx.fillStyle = '#FFE082';
+      for (const [sx, sy] of [
+        [-6, -4],
+        [6, -4],
+        [0, 6]
+      ]) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.fillStyle = '#4CAF50';
       ctx.beginPath();
       ctx.ellipse(0, -14, 11, 4.5, 0, 0, Math.PI * 2);
@@ -94,32 +142,45 @@ export function drawPancakeToppingItem(
       break;
     }
     case 'blueberry': {
-      ctx.fillStyle = '#3B5BDB';
-      ctx.strokeStyle = '#1E3A8A';
-      ctx.lineWidth = 2.5;
       for (const [bx, by] of [
         [-10, 4],
         [10, 5],
         [0, -9]
       ]) {
+        const bGrad = ctx.createRadialGradient(bx - 3, by - 3, 1.5, bx, by, 11);
+        bGrad.addColorStop(0, '#748FFC');
+        bGrad.addColorStop(0.6, '#3B5BDB');
+        bGrad.addColorStop(1, '#1E3A8A');
+        ctx.fillStyle = bGrad;
+        ctx.strokeStyle = '#172554';
+        ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.arc(bx, by, 10, 0, Math.PI * 2);
         ctx.fill();
         ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.beginPath();
+        ctx.arc(bx - 3, by - 3, 2.5, 0, Math.PI * 2);
+        ctx.fill();
       }
       break;
     }
     case 'banana': {
-      ctx.fillStyle = '#FFF3B0';
-      ctx.strokeStyle = '#E09F3E';
-      ctx.lineWidth = 3;
+      const baGrad = ctx.createRadialGradient(-3, -3, 2, 0, 0, 17);
+      baGrad.addColorStop(0, '#FFFBEB');
+      baGrad.addColorStop(0.7, '#FFF3B0');
+      baGrad.addColorStop(1, '#F6D365');
+      ctx.fillStyle = baGrad;
+      ctx.strokeStyle = '#D99B1E';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(0, 0, 17, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = '#E09F3E';
       ctx.beginPath();
-      ctx.arc(0, 0, 4, 0, Math.PI * 2);
+      ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
       ctx.fill();
       break;
     }
@@ -183,7 +244,11 @@ export function drawPancakeStack(
     ctx.fill();
     ctx.stroke();
 
-    ctx.fillStyle = '#F7C873';
+    const panGrad = ctx.createRadialGradient(-20, py - 8, 18, 0, py, 146);
+    panGrad.addColorStop(0, '#FFE39E');
+    panGrad.addColorStop(0.65, '#F7C873');
+    panGrad.addColorStop(1, '#DF9747');
+    ctx.fillStyle = panGrad;
     ctx.beginPath();
     ctx.ellipse(0, py, 146, 44, 0, 0, Math.PI * 2);
     ctx.fill();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marcade-kitchen-v4';
+const CACHE_NAME = 'marcade-kitchen-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -13,7 +13,20 @@ const CORE_ASSETS = [
   './sprites/dish-icecream.png',
   './sprites/dish-borscht.png',
   './sprites/dish-pancakes.png',
-  './sprites/teddy-chef.png'
+  './sprites/teddy-chef.png',
+  './sprites/ing-pepperoni.png',
+  './sprites/ing-tomato.png',
+  './sprites/ing-tomato-slice.png',
+  './sprites/ing-cheese.png',
+  './sprites/ing-mushroom.png',
+  './sprites/ing-olive.png',
+  './sprites/ing-patty.png',
+  './sprites/ing-lettuce.png',
+  './sprites/ing-pickle.png',
+  './sprites/ing-beet.png',
+  './sprites/ing-carrot.png',
+  './sprites/ing-potato.png',
+  './sprites/ing-cabbage.png'
 ];
 
 self.addEventListener('install', (event) => {

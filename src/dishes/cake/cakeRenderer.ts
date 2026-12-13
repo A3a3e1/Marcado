@@ -48,9 +48,13 @@ export function drawCakeDecorItem(
 
   switch (type) {
     case 'strawberry': {
-      ctx.fillStyle = '#EF473A';
-      ctx.strokeStyle = '#9E231B';
-      ctx.lineWidth = 3;
+      const sGrad = ctx.createRadialGradient(-5, -4, 3, 0, 2, 24);
+      sGrad.addColorStop(0, '#FF758F');
+      sGrad.addColorStop(0.65, '#E63946');
+      sGrad.addColorStop(1, '#A4132C');
+      ctx.fillStyle = sGrad;
+      ctx.strokeStyle = '#7A1120';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(0, 22);
       ctx.quadraticCurveTo(22, 2, 16, -14);
@@ -59,22 +63,37 @@ export function drawCakeDecorItem(
       ctx.fill();
       ctx.stroke();
 
-      // Seeds
+      // Glossy highlight
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(-7, -4, 4.5, 7, 0.35, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Golden seeds
       ctx.fillStyle = '#FFE082';
       for (const [sx, sy] of [
-        [-6, -4],
-        [6, -4],
-        [0, 6]
+        [-8, -5],
+        [7, -4],
+        [-3, 4],
+        [6, 5],
+        [0, 12]
       ]) {
         ctx.beginPath();
-        ctx.arc(sx, sy, 2, 0, Math.PI * 2);
+        ctx.arc(sx, sy, 1.8, 0, Math.PI * 2);
         ctx.fill();
       }
-      // Leaf cap
+      // Crown of green leaves
       ctx.fillStyle = '#4CAF50';
+      ctx.strokeStyle = '#2E7D32';
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.ellipse(0, -16, 12, 5, 0, 0, Math.PI * 2);
+      ctx.moveTo(-14, -15);
+      ctx.quadraticCurveTo(-6, -24, 0, -18);
+      ctx.quadraticCurveTo(6, -24, 14, -15);
+      ctx.quadraticCurveTo(6, -11, 0, -14);
+      ctx.quadraticCurveTo(-6, -11, -14, -15);
       ctx.fill();
+      ctx.stroke();
       break;
     }
 
@@ -87,17 +106,21 @@ export function drawCakeDecorItem(
       ctx.quadraticCurveTo(6, -24, 16, -28);
       ctx.stroke();
 
-      ctx.fillStyle = '#D90429';
-      ctx.strokeStyle = '#780000';
-      ctx.lineWidth = 3;
+      const cGrad = ctx.createRadialGradient(-5, -1, 2, 0, 4, 16);
+      cGrad.addColorStop(0, '#FF4D6D');
+      cGrad.addColorStop(0.55, '#D90429');
+      cGrad.addColorStop(1, '#800F2F');
+      ctx.fillStyle = cGrad;
+      ctx.strokeStyle = '#6B0018';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(0, 4, 15, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
       ctx.beginPath();
-      ctx.arc(-5, -1, 4.5, 0, Math.PI * 2);
+      ctx.ellipse(-5, -2, 5, 3, -0.5, 0, Math.PI * 2);
       ctx.fill();
       break;
     }
@@ -105,19 +128,29 @@ export function drawCakeDecorItem(
     case 'sprinkles': {
       const cols = ['#FF595E', '#FFCA3A', '#8AC926', '#1982C4', '#C77DFF'];
       const pts = [
-        [-14, -6, 0.4],
-        [10, -8, -0.5],
-        [-4, 8, 0.2],
-        [14, 7, 0.7],
-        [-16, 8, -0.3]
+        [-14, -7, 0.4],
+        [10, -9, -0.5],
+        [-3, 6, 0.2],
+        [13, 8, 0.7],
+        [-15, 9, -0.3]
       ];
       pts.forEach(([px, py, a], idx) => {
         ctx.save();
         ctx.translate(px, py);
         ctx.rotate(a);
+        ctx.fillStyle = 'rgba(93, 64, 55, 0.22)';
+        ctx.beginPath();
+        ctx.roundRect(-8, -1, 16, 6, 3);
+        ctx.fill();
+
         ctx.fillStyle = cols[idx % cols.length];
         ctx.beginPath();
         ctx.roundRect(-8, -3, 16, 6, 3);
+        ctx.fill();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+        ctx.beginPath();
+        ctx.roundRect(-6, -2.5, 11, 2, 1);
         ctx.fill();
         ctx.restore();
       });
@@ -125,9 +158,13 @@ export function drawCakeDecorItem(
     }
 
     case 'star': {
-      ctx.fillStyle = '#6D4C41';
+      const stGrad = ctx.createRadialGradient(-4, -5, 2, 0, 0, 22);
+      stGrad.addColorStop(0, '#A16E52');
+      stGrad.addColorStop(0.65, '#6D4C41');
+      stGrad.addColorStop(1, '#3E2723');
+      ctx.fillStyle = stGrad;
       ctx.strokeStyle = '#3E2723';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       let r = (Math.PI / 2) * 3;
       for (let i = 0; i < 5; i++) {
@@ -139,20 +176,29 @@ export function drawCakeDecorItem(
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.beginPath();
+      ctx.arc(-4, -5, 5, 0, Math.PI * 2);
+      ctx.fill();
       break;
     }
 
     case 'candle': {
-      ctx.fillStyle = '#4FC3F7';
-      ctx.strokeStyle = '#0288D1';
-      ctx.lineWidth = 3;
+      const cdGrad = ctx.createLinearGradient(-7, 0, 7, 0);
+      cdGrad.addColorStop(0, '#29B6F6');
+      cdGrad.addColorStop(0.4, '#81D4FA');
+      cdGrad.addColorStop(1, '#0288D1');
+      ctx.fillStyle = cdGrad;
+      ctx.strokeStyle = '#01579B';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.roundRect(-7, -34, 14, 42, 5);
       ctx.fill();
       ctx.stroke();
 
       // Stripes
-      ctx.strokeStyle = '#FFFFFF';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(-6, -22);
@@ -161,8 +207,16 @@ export function drawCakeDecorItem(
       ctx.lineTo(6, -2);
       ctx.stroke();
 
+      // Wick
+      ctx.strokeStyle = '#3E2723';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -34);
+      ctx.lineTo(0, -40);
+      ctx.stroke();
+
       if (candlesLit) {
-        drawFlame(ctx, 0, -48, 0.65, time);
+        drawFlame(ctx, 0, -50, 0.65, time);
       }
       break;
     }
