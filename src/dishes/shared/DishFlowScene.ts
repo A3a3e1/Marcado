@@ -13,7 +13,7 @@ import { Scene } from '../../engine/scene';
 import { Viewport } from '../../engine/viewport';
 import { DishStep } from './StepTypes';
 
-const NEXT_BTN = { x: 1180, y: 615, r: 58 };
+const NEXT_BTN = { x: 1180, y: 560, r: 58 };
 
 export class DishFlowScene implements Scene {
   protected readonly viewport: Viewport;

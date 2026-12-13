@@ -118,8 +118,8 @@ const SCOOP_TUBS: { flavor: ScoopFlavor; x: number; y: number; r: number }[] = S
   (flavor, idx) => ({
     flavor,
     x: 225 + idx * 185,
-    y: 605,
-    r: 66
+    y: 565,
+    r: 62
   })
 );
 
@@ -161,7 +161,7 @@ export class ScoopStep implements DishStep {
   }
 
   public render(ctx: CanvasRenderingContext2D): void {
-    drawFullIceCream(ctx, this.state, 640, 345, 0.96);
+    drawFullIceCream(ctx, this.state, 640, 325, 0.92);
 
     for (const tub of SCOOP_TUBS) {
       const { main, shade } = getScoopColors(tub.flavor);
@@ -249,8 +249,8 @@ const TOP_BOWLS: { type: IceToppingType; x: number; y: number; r: number }[] = I
   (type, idx) => ({
     type,
     x: 225 + idx * 185,
-    y: 605,
-    r: 66
+    y: 565,
+    r: 62
   })
 );
 
@@ -292,7 +292,7 @@ export class IceCreamTopStep implements DishStep {
   }
 
   public render(ctx: CanvasRenderingContext2D): void {
-    drawFullIceCream(ctx, this.state, 640, 345, 0.96);
+    drawFullIceCream(ctx, this.state, 640, 325, 0.92);
 
     for (const bowl of TOP_BOWLS) {
       ctx.save();

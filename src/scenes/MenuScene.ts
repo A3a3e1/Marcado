@@ -52,9 +52,9 @@ export class MenuScene implements Scene {
     this.particles.clear();
 
     const cols = [285, 640, 995];
-    const rows = [255, 520];
+    const rows = [240, 490];
     const cardW = 300;
-    const cardH = 225;
+    const cardH = 220;
 
     this.cards = [
       { id: 'pizza', x: cols[0], y: rows[0], w: cardW, h: cardH, bg: '#FFF8EC', border: '#FF7B54', press: 0 },

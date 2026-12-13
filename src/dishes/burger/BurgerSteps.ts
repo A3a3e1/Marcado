@@ -203,7 +203,7 @@ export class FryPattyStep implements DishStep {
 }
 
 const STACK_X = 640;
-const STACK_Y = 425;
+const STACK_Y = 400;
 
 interface StackBowl {
   type: BurgerLayerType;
@@ -215,8 +215,8 @@ interface StackBowl {
 const STACK_BOWLS: StackBowl[] = BURGER_LAYERS.map((type, idx) => ({
   type,
   x: 160 + idx * 166,
-  y: 610,
-  r: 62
+  y: 568,
+  r: 58
 }));
 
 interface DragLayer {

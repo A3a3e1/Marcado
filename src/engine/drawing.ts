@@ -674,3 +674,61 @@ export function drawSoundButton(
 
   ctx.restore();
 }
+
+export const FULLSCREEN_BTN: CircleButton = { x: 1142, y: 50, r: 34 };
+
+export function drawFullscreenButton(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  isFullscreen: boolean
+): void {
+  ctx.save();
+  ctx.translate(x, y);
+
+  ctx.fillStyle = 'rgba(93, 64, 55, 0.16)';
+  ctx.beginPath();
+  ctx.arc(0, 4, r, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+  ctx.strokeStyle = isFullscreen ? '#66BB6A' : '#E6C29F';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(0, 0, r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+
+  ctx.strokeStyle = isFullscreen ? '#2E7D32' : '#5D4037';
+  ctx.lineWidth = 3.5;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  const d = 13;
+  const arm = 7;
+  for (const [sx, sy] of [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1]
+  ]) {
+    if (isFullscreen) {
+      // Inward corners
+      ctx.beginPath();
+      ctx.moveTo(sx * d, sy * (d - arm));
+      ctx.lineTo(sx * (d - arm), sy * (d - arm));
+      ctx.lineTo(sx * (d - arm), sy * d);
+      ctx.stroke();
+    } else {
+      // Outward corners
+      ctx.beginPath();
+      ctx.moveTo(sx * (d - arm), sy * d);
+      ctx.lineTo(sx * d, sy * d);
+      ctx.lineTo(sx * d, sy * (d - arm));
+      ctx.stroke();
+    }
+  }
+
+  ctx.restore();
+}

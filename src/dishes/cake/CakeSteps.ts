@@ -338,8 +338,8 @@ const DECOR_BOWLS: { type: CakeDecorType; x: number; y: number; r: number }[] = 
   (type, idx) => ({
     type,
     x: 225 + idx * 185,
-    y: 605,
-    r: 66
+    y: 565,
+    r: 62
   })
 );
 
@@ -384,7 +384,7 @@ export class CakeDecorateStep implements DishStep {
   }
 
   public render(ctx: CanvasRenderingContext2D): void {
-    drawCake(ctx, this.state, 640, 345, 1.02, this.time);
+    drawCake(ctx, this.state, 640, 325, 0.98, this.time);
 
     for (const bowl of DECOR_BOWLS) {
       ctx.save();

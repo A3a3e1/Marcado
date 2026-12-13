@@ -6,7 +6,13 @@ import { createIceCreamScene } from './dishes/icecream/IceCreamFlowScene';
 import { createPancakeScene } from './dishes/pancakes/PancakeFlowScene';
 import { PizzaFlowScene } from './dishes/pizza/PizzaFlowScene';
 import { audio } from './engine/audio';
-import { drawSoundButton, hitTestCircle, SOUND_BTN } from './engine/drawing';
+import {
+  drawFullscreenButton,
+  drawSoundButton,
+  FULLSCREEN_BTN,
+  hitTestCircle,
+  SOUND_BTN
+} from './engine/drawing';
 import { IdleHint } from './engine/hint';
 import { InputListener, InputManager, PointerState } from './engine/input';
 import { ParticleSystem } from './engine/particles';
@@ -28,26 +34,43 @@ const hint = new IdleHint();
 const scenes = new SceneManager();
 const input = new InputManager(viewport);
 
-let soundCapturePointerId: number | null = null;
+const supportsFullscreen = typeof document.documentElement.requestFullscreen === 'function';
+let overlayCapturePointerId: number | null = null;
 const rootInput: InputListener = {
   onPointerDown(p: PointerState): void {
     if (hitTestCircle(SOUND_BTN, p.x, p.y, 10)) {
-      soundCapturePointerId = p.id;
+      overlayCapturePointerId = p.id;
       const nowMuted = audio.toggleMute();
       if (!nowMuted) {
         audio.playPop(1.1);
       }
       return;
     }
+    if (supportsFullscreen && hitTestCircle(FULLSCREEN_BTN, p.x, p.y, 10)) {
+      overlayCapturePointerId = p.id;
+      audio.playPop(1.05);
+      if (document.fullscreenElement) {
+        void document.exitFullscreen().catch(() => {});
+      } else {
+        void document.documentElement
+          .requestFullscreen()
+          .then(() => {
+            const orient = screen.orientation as { lock?: (o: string) => Promise<void> } | undefined;
+            return orient?.lock?.('landscape');
+          })
+          .catch(() => {});
+      }
+      return;
+    }
     scenes.onPointerDown(p);
   },
   onPointerMove(p: PointerState): void {
-    if (p.id === soundCapturePointerId) return;
+    if (p.id === overlayCapturePointerId) return;
     scenes.onPointerMove(p);
   },
   onPointerUp(p: PointerState): void {
-    if (p.id === soundCapturePointerId) {
-      soundCapturePointerId = null;
+    if (p.id === overlayCapturePointerId) {
+      overlayCapturePointerId = null;
       return;
     }
     scenes.onPointerUp(p);
@@ -95,6 +118,15 @@ function loop(now: number): void {
   viewport.beginFrame();
   scenes.render(viewport.ctx);
   particles.render(viewport.ctx);
+  if (supportsFullscreen) {
+    drawFullscreenButton(
+      viewport.ctx,
+      FULLSCREEN_BTN.x,
+      FULLSCREEN_BTN.y,
+      FULLSCREEN_BTN.r,
+      Boolean(document.fullscreenElement)
+    );
+  }
   drawSoundButton(viewport.ctx, SOUND_BTN.x, SOUND_BTN.y, SOUND_BTN.r, audio.isMuted());
   hint.render(viewport.ctx);
 

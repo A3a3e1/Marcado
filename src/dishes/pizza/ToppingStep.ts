@@ -6,8 +6,8 @@ import { TOPPING_LIST, ToppingType } from './pizzaState';
 import { PizzaStep, StepContext } from './PizzaStep';
 
 const PIZZA_X = 640;
-const PIZZA_Y = 325;
-const PIZZA_RADIUS = 200;
+const PIZZA_Y = 300;
+const PIZZA_RADIUS = 192;
 const INNER_LIMIT = PIZZA_RADIUS * 0.83 * 0.88;
 const MAX_TOPPINGS = 40;
 
@@ -43,8 +43,8 @@ interface FlyingTopping {
 const BOWLS: ToppingBowl[] = TOPPING_LIST.map((type, idx) => ({
   type,
   x: 225 + idx * 185,
-  y: 605,
-  r: 68
+  y: 565,
+  r: 62
 }));
 
 export class ToppingStep implements PizzaStep {

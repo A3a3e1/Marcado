@@ -21,7 +21,7 @@ import { PizzaStep } from './PizzaStep';
 import { SauceStep } from './SauceStep';
 import { ToppingStep } from './ToppingStep';
 
-const NEXT_BTN = { x: 1180, y: 615, r: 58 };
+const NEXT_BTN = { x: 1180, y: 560, r: 58 };
 
 const CHOP_COLORS: Record<ToppingType, string[]> = {
   pepperoni: ['#D83B2E', '#F7C9B6'],

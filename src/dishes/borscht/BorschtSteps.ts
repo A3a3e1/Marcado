@@ -18,14 +18,14 @@ import {
 import { BORSCHT_VEGGIES, BorschtState, BorschtVeggieType } from './borschtState';
 
 const POT_X = 640;
-const POT_Y = 365;
+const POT_Y = 345;
 
 const VEGGIE_BOWLS: { type: BorschtVeggieType; x: number; y: number; r: number }[] =
   BORSCHT_VEGGIES.map((type, idx) => ({
     type,
     x: 225 + idx * 185,
-    y: 605,
-    r: 64
+    y: 565,
+    r: 60
   }));
 
 export class BorschtPotStep implements DishStep {

@@ -262,8 +262,8 @@ const TOP_BOWLS: { type: PancakeToppingType; x: number; y: number; r: number }[]
   PANCAKE_TOPPINGS.map((type, idx) => ({
     type,
     x: 225 + idx * 185,
-    y: 605,
-    r: 66
+    y: 565,
+    r: 62
   }));
 
 export class PancakeTopStep implements DishStep {
@@ -304,7 +304,7 @@ export class PancakeTopStep implements DishStep {
   }
 
   public render(ctx: CanvasRenderingContext2D): void {
-    drawPancakeStack(ctx, this.state, 640, 385, 1.05);
+    drawPancakeStack(ctx, this.state, 640, 360, 1.0);
 
     for (const bowl of TOP_BOWLS) {
       ctx.save();
