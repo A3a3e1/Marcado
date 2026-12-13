@@ -281,6 +281,11 @@ export function drawBurgerIngredientSlice(
         ctx.fill();
         ctx.stroke();
       } else {
+        const ketchupSprite = getSprite('ing-ketchup');
+        if (ketchupSprite) {
+          ctx.drawImage(ketchupSprite, -28, -32, 56, 56);
+          break;
+        }
         // Cute shaded red ketchup squeeze bottle in bowl
         ctx.fillStyle = '#B71C1C';
         ctx.beginPath();

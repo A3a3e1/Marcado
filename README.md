@@ -151,30 +151,11 @@ npm run preview
 
 ---
 
-## TODO: Спрайти для догенерації (після скидання ліміту)
+## TODO: Спрайти для догенерації
 
-Генерація зображень досягла денного ліміту (HTTP 429). Коли квота оновиться, варто згенерувати й підключити через `src/engine/sprites.ts` такі спрайти:
+Спрайти для **Кухні** (усі 8 страв та всі інгредієнти) та **Автомийки** (фон і всі 4 машини) вже згенеровано та підключено через `src/engine/sprites.ts`. Залишається згенерувати лише ілюстрації для решти міні-ігор хабу:
 
-### Кухня (інгредієнти та нові страви)
-- `ing-ketchup.png` (пляшечка кетчупу для бургера)
-- `ing-dill.png` (гілочка кропу для борщу)
-- `ing-strawberry.png` (полуниця)
-- `ing-cherry.png` (вишня)
-- `ing-sprinkles.png` (кольорова посипка)
-- `ing-choco-star.png` (шоколадна зірочка)
-- `ing-candle.png` (святкова свічка)
-- `ing-wafer.png` (вафельна трубочка)
-- `ing-marshmallow.png` (зефірки)
-- `ing-blueberry.png` (лохина)
-- `ing-banana.png` (скибочки банана)
-- `ing-butter.png` (шматочок масла)
-- `ing-syrup.png` (пляшечка меду/сиропу)
-- `dish-salad.png` (іконка Свіжого салату для меню; `dish-sandwich.png` вже згенеровано й підключено)
-
-### Хаб та Автомийка (і майбутні міні-ігри)
-- `hub-kitchen.png` (велика ілюстрована іконка гри Кухня)
-- `hub-carwash.png` (велика ілюстрована іконка гри Автомийка)
-- `hub-hideandseek.png`, `hub-balloons.png`, `hub-puzzles.png`, `hub-music.png` (іконки для нових міні-ігор хабу)
-- Усі спрайти для Автомийки (`carwash-bg.png`, `car-firetruck.png`, `car-tractor.png`, `car-police.png`, `car-dumptruck.png`) вже згенеровано й підключено.
+### Хаб та міні-ігри
+- `hub-kitchen.png`, `hub-carwash.png`, `hub-hideandseek.png`, `hub-balloons.png`, `hub-puzzles.png`, `hub-music.png` (великі ілюстровані іконки для хабу)
 - `hide-bunny.png`, `hide-cat.png`, `hide-duck.png`, `hide-frog.png`, а також фони та елементи схованок для Хованок
 - Ілюстровані деталі пазлів (ракета, потяг, будиночок, вітрильник) і спрайти для Ксилофону та Барабанів.

@@ -1,3 +1,4 @@
+import { getSprite, SpriteKey } from '../../engine/sprites';
 import { PancakeState, PancakeToppingType } from './pancakeState';
 
 export function drawPancakeIcon(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
@@ -50,6 +51,22 @@ export function drawPancakeToppingItem(
   ctx.translate(x, y);
   ctx.rotate(rot);
   ctx.scale(scale, scale);
+
+  const pancakeSpriteMap: Partial<Record<PancakeToppingType, SpriteKey>> = {
+    syrup: 'ing-syrup',
+    butter: 'ing-butter',
+    strawberry: 'ing-strawberry',
+    blueberry: 'ing-blueberry',
+    banana: 'ing-banana'
+  };
+  const spriteKey = pancakeSpriteMap[type];
+  const toppingSprite = spriteKey ? getSprite(spriteKey) : null;
+  if (toppingSprite) {
+    const size = type === 'syrup' ? 56 : 46;
+    ctx.drawImage(toppingSprite, -size * 0.5, -size * 0.5, size, size);
+    ctx.restore();
+    return;
+  }
 
   switch (type) {
     case 'syrup': {

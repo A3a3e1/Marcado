@@ -27,12 +27,41 @@ const PROMPTS = {
   'car-police':
     'One 4:3 horizontal 2D game sprite illustration on a solid pure white (#FFFFFF) background: a cute chunky friendly blue-and-white police car facing right in clean side-view profile, with rounded toddler-friendly proportions, red-and-blue roof siren light bar, cute yellow star emblem on the door, shining big wheels, warm realistic painted storybook children game art style, centered with generous pure white margin on all sides. IMPORTANT: NO ground shadow, NO road, NO text.',
   'car-dumptruck':
-    'One 4:3 horizontal 2D game sprite illustration on a solid pure white (#FFFFFF) background: a cute chunky bright yellow construction dump truck facing right in clean side-view profile, with big rounded yellow tipper dump bed, friendly cab window, sturdy black tires with silver hubcaps, warm realistic painted storybook children game art style, centered with generous pure white margin on all sides. IMPORTANT: NO ground shadow, NO dirt, NO text.'
+    'One 4:3 horizontal 2D game sprite illustration on a solid pure white (#FFFFFF) background: a cute chunky bright yellow construction dump truck facing right in clean side-view profile, with big rounded yellow tipper dump bed, friendly cab window, sturdy black tires with silver hubcaps, warm realistic painted storybook children game art style, centered with generous pure white margin on all sides. IMPORTANT: NO ground shadow, NO dirt, NO text.',
+  'dish-salad':
+    'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: a cheerful ceramic bowl filled with fresh garden salad (crisp green lettuce leaves, bright red cherry tomato halves, crunchy green cucumber slices, golden cheese cubes), warm realistic painted storybook children game art style, slightly top-down 3/4 view, centered with generous white margin, NO outer shadow, NO text.',
+  'ing-ketchup':
+    'One square 1:1 2D game ingredient sprite on a solid pure white (#FFFFFF) background: a cute chunky bright red squeeze ketchup bottle with pointed nozzle cap and playful tomato emblem on label (NO readable letters or words), warm realistic painted storybook children game art style, centered with generous white margin, NO ground shadow, NO text.',
+  'ing-dill':
+    'One square 1:1 2D game ingredient sprite on a solid pure white (#FFFFFF) background: a fresh vibrant green leafy dill herb sprig with delicate feathery fronds, warm realistic painted storybook children game art style, centered with generous white margin, NO shadow, NO text.',
+  'ing-strawberry':
+    'One square 1:1 2D game ingredient sprite on a solid pure white (#FFFFFF) background: one plump juicy ripe red strawberry with cute golden seeds and bright green leafy crown on top, warm realistic painted storybook children game art style, centered with generous white margin, NO shadow, NO text.',
+  'ing-cherry':
+    'One square 1:1 2D game ingredient sprite on a solid pure white (#FFFFFF) background: a glossy sweet red cherry with cute curved green stem and tiny leaf, warm realistic painted storybook children game art style, centered with generous white margin, NO shadow, NO text.',
+  'ing-sprinkles':
+    'One square 1:1 2D game ingredient sprite on a solid pure white (#FFFFFF) background: a cheerful small colorful cluster of rainbow sugar sprinkles (pink, yellow, sky blue, mint green candy rods and tiny stars) arranged neatly in the center, warm realistic painted storybook children game art style, centered with generous white margin, NO shadow, NO text.',
+  'ing-choco-star':
+    'One square 1:1 2D game ingredient sprite on a solid pure white (#FFFFFF) background: a cute glossy milk chocolate five-pointed star cookie/candy with soft rounded edges and warm cocoa sheen, warm realistic painted storybook children game art style, centered with generous white margin, NO shadow, NO text.',
+  'ing-candle':
+    'One square 1:1 2D game ingredient sprite on a solid pure white (#FFFFFF) background: a cute striped pastel birthday cake candle (pink and white spiral stripes) with a small glowing golden flame at the top, upright, warm realistic painted storybook children game art style, centered with generous white margin, NO outer shadow, NO text.',
+  'ing-wafer':
+    'One square 1:1 2D game ingredient sprite on a solid pure white (#FFFFFF) background: two crispy golden-brown rolled wafer cookie sticks with diagonal caramel-chocolate stripes crossed slightly, warm realistic painted storybook children game art style, centered with generous white margin, NO shadow, NO text.',
+  'ing-marshmallow':
+    'One square 1:1 2D game ingredient sprite on a solid pure white (#FFFFFF) background: three cute fluffy pastel pink, cream-white, and soft mint mini marshmallows grouped cozily together, warm realistic painted storybook children game art style, centered with generous white margin, NO shadow, NO text.',
+  'ing-blueberry':
+    'One square 1:1 2D game ingredient sprite on a solid pure white (#FFFFFF) background: a cluster of three plump glossy deep-blue blueberries with tiny green leaf, warm realistic painted storybook children game art style, centered with generous white margin, NO shadow, NO text.',
+  'ing-banana':
+    'One square 1:1 2D game ingredient sprite on a solid pure white (#FFFFFF) background: three neat golden-cream round banana slices with subtle warm speckled edges stacked slightly, warm realistic painted storybook children game art style, centered with generous white margin, NO shadow, NO text.',
+  'ing-butter':
+    'One square 1:1 2D game ingredient sprite on a solid pure white (#FFFFFF) background: a cute glossy golden-yellow pat/cube of creamy butter with smooth rounded corners, warm realistic painted storybook children game art style, centered with generous white margin, NO shadow, NO text.',
+  'ing-syrup':
+    'One square 1:1 2D game ingredient sprite on a solid pure white (#FFFFFF) background: a cute rounded golden honey or maple syrup glass jar/bottle with amber glowing liquid and wooden/cream cap (NO words or letters), warm realistic painted storybook children game art style, centered with generous white margin, NO shadow, NO text.'
 };
 
 async function generateOne(apiKey, name, prompt, outDir) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const aspectRatio = name === 'carwash-bg' ? '16:9' : '4:3';
+  const aspectRatio =
+    name === 'carwash-bg' ? '16:9' : name.startsWith('car-') ? '4:3' : '1:1';
   const body = {
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {

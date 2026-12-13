@@ -439,6 +439,13 @@ export function drawDillSprig(
   ctx.rotate(rot);
   ctx.scale(scale, scale);
 
+  const dillSprite = getSprite('ing-dill');
+  if (dillSprite) {
+    ctx.drawImage(dillSprite, -22, -22, 44, 44);
+    ctx.restore();
+    return;
+  }
+
   // Main stem
   ctx.strokeStyle = '#2D6A4F';
   ctx.lineWidth = 3;

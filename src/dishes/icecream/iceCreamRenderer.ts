@@ -1,3 +1,4 @@
+import { getSprite, SpriteKey } from '../../engine/sprites';
 import {
   ConeType,
   getScoopColors,
@@ -186,6 +187,21 @@ export function drawIceToppingItem(
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
+
+  const iceSpriteMap: Partial<Record<IceToppingType, SpriteKey>> = {
+    cherry: 'ing-cherry',
+    sprinkles: 'ing-sprinkles',
+    wafer: 'ing-wafer',
+    marshmallow: 'ing-marshmallow'
+  };
+  const spriteKey = iceSpriteMap[type];
+  const toppingSprite = spriteKey ? getSprite(spriteKey) : null;
+  if (toppingSprite) {
+    const size = type === 'wafer' ? 58 : 48;
+    ctx.drawImage(toppingSprite, -size * 0.5, -size * 0.5, size, size);
+    ctx.restore();
+    return;
+  }
 
   switch (type) {
     case 'syrup': {

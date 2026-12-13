@@ -1,4 +1,5 @@
 import { drawFlame } from '../../engine/drawing';
+import { getSprite, SpriteKey } from '../../engine/sprites';
 import { CakeDecorType, CakeState, getFrostingColor, getFrostingShade } from './cakeState';
 
 export function drawCakeIcon(ctx: CanvasRenderingContext2D, x: number, y: number, r: number): void {
@@ -45,6 +46,21 @@ export function drawCakeDecorItem(
   ctx.translate(x, y);
   ctx.rotate(rot);
   ctx.scale(scale, scale);
+
+  const decorSpriteMap: Partial<Record<CakeDecorType, SpriteKey>> = {
+    strawberry: 'ing-strawberry',
+    cherry: 'ing-cherry',
+    sprinkles: 'ing-sprinkles',
+    star: 'ing-choco-star'
+  };
+  const spriteKey = decorSpriteMap[type];
+  const decorSprite = spriteKey ? getSprite(spriteKey) : null;
+  if (decorSprite) {
+    const size = type === 'cherry' || type === 'sprinkles' ? 46 : 52;
+    ctx.drawImage(decorSprite, -size * 0.5, -size * 0.5, size, size);
+    ctx.restore();
+    return;
+  }
 
   switch (type) {
     case 'strawberry': {
@@ -185,6 +201,18 @@ export function drawCakeDecorItem(
     }
 
     case 'candle': {
+      const candleSprite = getSprite('ing-candle');
+      if (candleSprite) {
+        if (candlesLit) {
+          ctx.drawImage(candleSprite, -26, -46, 52, 56);
+        } else {
+          const sy = Math.round(candleSprite.naturalHeight * 0.27);
+          const sh = candleSprite.naturalHeight - sy;
+          ctx.drawImage(candleSprite, 0, sy, candleSprite.naturalWidth, sh, -22, -32, 44, 42);
+        }
+        break;
+      }
+
       const cdGrad = ctx.createLinearGradient(-7, 0, 7, 0);
       cdGrad.addColorStop(0, '#29B6F6');
       cdGrad.addColorStop(0.4, '#81D4FA');

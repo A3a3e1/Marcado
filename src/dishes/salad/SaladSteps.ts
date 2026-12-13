@@ -358,7 +358,7 @@ export class SaladEatStep implements DishStep {
       drawSaladBowl(ctx, this.state, SALAD_EAT_X, SALAD_EAT_Y, scale, 0, this.forkfulsEaten);
       drawEatingFork(ctx, this.forkAnim, this.pickedType);
     } else {
-      drawEndDishButtons(ctx, this.time, drawSaladIcon);
+      drawEndDishButtons(ctx, this.time, drawSaladIcon, 'dish-salad');
     }
   }
 
