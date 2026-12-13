@@ -202,7 +202,8 @@ function drawDishCard(ctx: CanvasRenderingContext2D, card: DishCard, time: numbe
     cake: 'dish-cake',
     icecream: 'dish-icecream',
     borscht: 'dish-borscht',
-    pancakes: 'dish-pancakes'
+    pancakes: 'dish-pancakes',
+    sandwich: 'dish-sandwich'
   };
 
   const key = spriteMap[card.id];

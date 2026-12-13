@@ -14,7 +14,9 @@ import { getSprite } from '../../engine/sprites';
 import { VIRTUAL_HEIGHT, VIRTUAL_WIDTH, Viewport } from '../../engine/viewport';
 
 export type AnimalKind = 'teddy' | 'bunny' | 'cat' | 'duck' | 'frog';
-type SpotKind = 'bush' | 'tree' | 'gift' | 'hay' | 'flowers';
+type SpotKind = 'bush' | 'tree' | 'gift' | 'hay' | 'tent' | 'flowers';
+type DecoyKind = 'butterfly' | 'ladybug' | 'apple' | 'bird';
+type RoundPhase = 'intro' | 'hiding' | 'shuffling' | 'searching' | 'found' | 'celebrate';
 
 interface HidingSpot {
   id: number;
@@ -22,12 +24,37 @@ interface HidingSpot {
   x: number;
   y: number;
   r: number;
-  animal: AnimalKind;
-  found: boolean;
-  popAnim: number;
+  checked: boolean;
   wiggleAnim: number;
-  bounceAnim: number;
-  peekPhase: number;
+  shakeAnim: number;
+}
+
+interface DecoyEntity {
+  kind: DecoyKind;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+  phase: number;
+}
+
+interface ShufflePair {
+  aIdx: number;
+  bIdx: number;
+  ax: number;
+  ay: number;
+  bx: number;
+  by: number;
+}
+
+interface CelebrateFriend {
+  animal: AnimalKind;
+  x: number;
+  y: number;
+  bounce: number;
+  phase: number;
 }
 
 const ANIMAL_COLORS: Record<AnimalKind, string> = {
@@ -37,6 +64,8 @@ const ANIMAL_COLORS: Record<AnimalKind, string> = {
   duck: '#FFD54F',
   frog: '#66BB6A'
 };
+
+const ALL_ANIMALS: AnimalKind[] = ['teddy', 'bunny', 'cat', 'duck', 'frog'];
 
 function drawRoundedPath(
   ctx: CanvasRenderingContext2D,
@@ -75,7 +104,6 @@ export function drawAnimal(
       ctx.restore();
       return;
     }
-    // Fallback vector teddy
     ctx.fillStyle = '#C9854B';
     ctx.beginPath();
     ctx.arc(-34, -36, 16, 0, Math.PI * 2);
@@ -101,7 +129,6 @@ export function drawAnimal(
   }
 
   if (kind === 'bunny') {
-    // Ears
     ctx.fillStyle = '#FFF5F8';
     ctx.strokeStyle = '#E2A9BC';
     ctx.lineWidth = 3;
@@ -120,19 +147,16 @@ export function drawAnimal(
       ctx.fillStyle = '#FFF5F8';
       ctx.restore();
     }
-    // Head
     ctx.fillStyle = '#FFF5F8';
     ctx.beginPath();
     ctx.arc(0, 4, 42, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Cheeks
     ctx.fillStyle = 'rgba(244, 143, 177, 0.45)';
     ctx.beginPath();
     ctx.arc(-22, 12, 9, 0, Math.PI * 2);
     ctx.arc(22, 12, 9, 0, Math.PI * 2);
     ctx.fill();
-    // Eyes
     ctx.fillStyle = '#3B2C35';
     ctx.beginPath();
     ctx.arc(-15, -3, 5.5, 0, Math.PI * 2);
@@ -143,7 +167,6 @@ export function drawAnimal(
     ctx.arc(-17, -5, 2, 0, Math.PI * 2);
     ctx.arc(13, -5, 2, 0, Math.PI * 2);
     ctx.fill();
-    // Pink nose + smile
     ctx.fillStyle = '#F06292';
     ctx.beginPath();
     ctx.ellipse(0, 7, 7, 5, 0, 0, Math.PI * 2);
@@ -160,7 +183,6 @@ export function drawAnimal(
   }
 
   if (kind === 'cat') {
-    // Pointy ears
     for (const side of [-1, 1]) {
       ctx.fillStyle = '#FFB74D';
       ctx.strokeStyle = '#D97B1E';
@@ -180,7 +202,6 @@ export function drawAnimal(
       ctx.closePath();
       ctx.fill();
     }
-    // Head
     ctx.fillStyle = '#FFB74D';
     ctx.strokeStyle = '#D97B1E';
     ctx.lineWidth = 3;
@@ -188,7 +209,6 @@ export function drawAnimal(
     ctx.arc(0, 6, 42, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Forehead stripes
     ctx.strokeStyle = '#E65100';
     ctx.lineWidth = 4;
     ctx.lineCap = 'round';
@@ -198,7 +218,6 @@ export function drawAnimal(
       ctx.lineTo(sx, -19);
       ctx.stroke();
     }
-    // Eyes
     ctx.fillStyle = '#3E2723';
     ctx.beginPath();
     ctx.arc(-16, 0, 5.5, 0, Math.PI * 2);
@@ -209,7 +228,6 @@ export function drawAnimal(
     ctx.arc(-18, -2, 2, 0, Math.PI * 2);
     ctx.arc(14, -2, 2, 0, Math.PI * 2);
     ctx.fill();
-    // Nose & whiskers
     ctx.fillStyle = '#F06292';
     ctx.beginPath();
     ctx.moveTo(-6, 9);
@@ -232,7 +250,6 @@ export function drawAnimal(
   }
 
   if (kind === 'duck') {
-    // Tuft
     ctx.fillStyle = '#FFD54F';
     ctx.strokeStyle = '#E09F1F';
     ctx.lineWidth = 3;
@@ -241,12 +258,10 @@ export function drawAnimal(
     ctx.ellipse(5, -44, 7, 14, 0.25, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Head
     ctx.beginPath();
     ctx.arc(0, 4, 42, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
-    // Eyes
     ctx.fillStyle = '#2B2B2B';
     ctx.beginPath();
     ctx.arc(-16, -6, 5.5, 0, Math.PI * 2);
@@ -257,7 +272,6 @@ export function drawAnimal(
     ctx.arc(-18, -8, 2, 0, Math.PI * 2);
     ctx.arc(14, -8, 2, 0, Math.PI * 2);
     ctx.fill();
-    // Beak
     ctx.fillStyle = '#FF8A3D';
     ctx.strokeStyle = '#D95D14';
     ctx.lineWidth = 2.5;
@@ -273,18 +287,15 @@ export function drawAnimal(
   ctx.fillStyle = '#7ED957';
   ctx.strokeStyle = '#4B9E29';
   ctx.lineWidth = 3;
-  // Eye bumps
   ctx.beginPath();
   ctx.arc(-20, -28, 16, 0, Math.PI * 2);
   ctx.arc(20, -28, 16, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-  // Head
   ctx.beginPath();
   ctx.ellipse(0, 8, 46, 36, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-  // Eyes
   ctx.fillStyle = '#FFFFFF';
   ctx.beginPath();
   ctx.arc(-20, -28, 10, 0, Math.PI * 2);
@@ -295,7 +306,6 @@ export function drawAnimal(
   ctx.arc(-20, -27, 5.5, 0, Math.PI * 2);
   ctx.arc(20, -27, 5.5, 0, Math.PI * 2);
   ctx.fill();
-  // Cheeks & big smile
   ctx.fillStyle = 'rgba(255, 138, 128, 0.55)';
   ctx.beginPath();
   ctx.arc(-26, 8, 8, 0, Math.PI * 2);
@@ -321,7 +331,6 @@ export function drawHideSeekIcon(
   const s = r / 58;
   ctx.scale(s, s);
 
-  // Peeking bunny ears
   ctx.fillStyle = '#FFF5F8';
   ctx.strokeStyle = '#E2A9BC';
   ctx.lineWidth = 3;
@@ -341,7 +350,6 @@ export function drawHideSeekIcon(
     ctx.restore();
   }
 
-  // Leafy green bush in front
   ctx.fillStyle = '#4CAF50';
   ctx.strokeStyle = '#2E7D32';
   ctx.lineWidth = 3;
@@ -364,12 +372,83 @@ export function drawHideSeekIcon(
   ctx.closePath();
   ctx.stroke();
 
-  // Bright flowers on bush
   for (const fx of [-22, 18, 2]) {
     const fy = fx === 2 ? 18 : 6;
     ctx.fillStyle = fx === 18 ? '#FFD54F' : '#FF80AB';
     ctx.beginPath();
     ctx.arc(fx, fy, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+function drawDecoy(ctx: CanvasRenderingContext2D, d: DecoyEntity, time: number): void {
+  const alpha = Math.min(1, d.life / 0.4);
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.translate(d.x, d.y);
+
+  if (d.kind === 'butterfly') {
+    const flap = Math.abs(Math.sin(time * 16 + d.phase));
+    ctx.fillStyle = '#BA68C8';
+    ctx.strokeStyle = '#7B1FA2';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.ellipse(-10 * flap - 4, -5, 11 * flap + 4, 14, -0.4, 0, Math.PI * 2);
+    ctx.ellipse(10 * flap + 4, -5, 11 * flap + 4, 14, 0.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#3E2723';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 3, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (d.kind === 'ladybug') {
+    ctx.fillStyle = '#EF5350';
+    ctx.strokeStyle = '#263238';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#263238';
+    ctx.beginPath();
+    ctx.arc(-5, -4, 3, 0, Math.PI * 2);
+    ctx.arc(5, -4, 3, 0, Math.PI * 2);
+    ctx.arc(0, 5, 3, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (d.kind === 'apple') {
+    ctx.fillStyle = '#FF5252';
+    ctx.strokeStyle = '#C62828';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(0, 2, 16, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#66BB6A';
+    ctx.beginPath();
+    ctx.ellipse(6, -15, 8, 5, -0.4, 0, Math.PI * 2);
+    ctx.fill();
+  } else {
+    // Little blue bird
+    const flap = Math.sin(time * 18 + d.phase) * 7;
+    ctx.fillStyle = '#4FC3F7';
+    ctx.strokeStyle = '#0288D1';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 16, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-4, -2);
+    ctx.quadraticCurveTo(-18, -16 + flap, -20, -2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#FFB300';
+    ctx.beginPath();
+    ctx.moveTo(14, -3);
+    ctx.lineTo(23, 1);
+    ctx.lineTo(14, 5);
+    ctx.closePath();
     ctx.fill();
   }
   ctx.restore();
@@ -383,12 +462,24 @@ export class HideAndSeekScene implements Scene {
   private readonly homeButton: HomeHoldButton;
 
   private spots: HidingSpot[] = [];
-  private time = 0;
-  private activePeekIndex = 0;
-  private peekTimer = 0;
-  private allFoundTimer = 0;
-  private celebrated = false;
+  private roundOrder: AnimalKind[] = [];
+  private roundIndex = 0;
+  private phase: RoundPhase = 'intro';
+  private phaseTimer = 0;
+  private targetSpotId = 0;
+  private peekLevel = 0;
+  private swipeAccum = 0;
+  private isSwipingTarget = false;
+  private lastSwipeX = 0;
+  private lastSwipeY = 0;
+  private peekWiggleTimer = 0;
+
+  private foundAnimals: Set<AnimalKind> = new Set();
+  private shufflePair: ShufflePair | null = null;
+  private decoys: DecoyEntity[] = [];
+  private celebrateFriends: CelebrateFriend[] = [];
   private clouds: { x: number; y: number; scale: number; speed: number }[] = [];
+  private time = 0;
 
   constructor(
     viewport: Viewport,
@@ -405,11 +496,10 @@ export class HideAndSeekScene implements Scene {
 
   public enter(): void {
     this.time = 0;
-    this.allFoundTimer = 0;
-    this.celebrated = false;
-    this.peekTimer = 0;
     this.homeButton.reset();
     this.particles.clear();
+    this.decoys = [];
+    this.foundAnimals.clear();
 
     this.clouds = [
       { x: 220, y: 95, scale: 0.9, speed: 12 },
@@ -417,54 +507,134 @@ export class HideAndSeekScene implements Scene {
       { x: 1090, y: 112, scale: 0.8, speed: 15 }
     ];
 
-    const animals: AnimalKind[] = ['teddy', 'bunny', 'cat', 'duck', 'frog'];
-    for (let i = animals.length - 1; i > 0; i--) {
+    this.roundOrder = [...ALL_ANIMALS];
+    for (let i = this.roundOrder.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
-      const tmp = animals[i];
-      animals[i] = animals[j];
-      animals[j] = tmp;
+      const tmp = this.roundOrder[i];
+      this.roundOrder[i] = this.roundOrder[j];
+      this.roundOrder[j] = tmp;
     }
 
-    const layout: { kind: SpotKind; x: number; y: number; r: number }[] = [
-      { kind: 'bush', x: 270, y: 265, r: 95 },
-      { kind: 'tree', x: 640, y: 255, r: 95 },
-      { kind: 'gift', x: 1010, y: 265, r: 90 },
-      { kind: 'hay', x: 435, y: 470, r: 95 },
-      { kind: 'flowers', x: 845, y: 470, r: 95 }
-    ];
+    this.startRound(0);
+  }
 
-    this.spots = layout.map((cfg, idx) => ({
+  public exit(): void {
+    this.hint.setEnabled(false);
+    this.hint.setConfig(null);
+  }
+
+  private createSpots(): HidingSpot[] {
+    const layout: { kind: SpotKind; x: number; y: number; r: number }[] = [
+      { kind: 'bush', x: 250, y: 260, r: 92 },
+      { kind: 'tree', x: 640, y: 255, r: 92 },
+      { kind: 'gift', x: 1030, y: 260, r: 88 },
+      { kind: 'hay', x: 290, y: 465, r: 92 },
+      { kind: 'tent', x: 640, y: 465, r: 96 },
+      { kind: 'flowers', x: 990, y: 465, r: 92 }
+    ];
+    return layout.map((cfg, idx) => ({
       id: idx,
       kind: cfg.kind,
       x: cfg.x,
       y: cfg.y,
       r: cfg.r,
-      animal: animals[idx],
-      found: false,
-      popAnim: 0,
+      checked: false,
       wiggleAnim: 0,
-      bounceAnim: 0,
-      peekPhase: idx * 1.1
+      shakeAnim: 0
     }));
-
-    this.activePeekIndex = 0;
-    this.updateHintTarget();
   }
 
-  public exit(): void {
+  private startRound(index: number): void {
+    this.roundIndex = index;
+    this.phase = 'intro';
+    this.phaseTimer = 0;
+    this.peekLevel = 0;
+    this.swipeAccum = 0;
+    this.isSwipingTarget = false;
+    this.peekWiggleTimer = 0;
+    this.shufflePair = null;
+    this.spots = this.createSpots();
+    this.targetSpotId = Math.floor(Math.random() * this.spots.length);
+
+    audio.playChirp(0.95 + index * 0.08);
     this.hint.setEnabled(false);
+    this.hint.setConfig(null);
   }
 
-  private updateHintTarget(): void {
-    const remaining = this.spots.filter((s) => !s.found);
-    if (remaining.length === 0) {
-      this.hint.setEnabled(false);
-      this.hint.setConfig(null);
-      return;
-    }
-    const target = remaining[0];
+  private currentAnimal(): AnimalKind {
+    return this.roundOrder[this.roundIndex] ?? 'teddy';
+  }
+
+  private getTargetSpot(): HidingSpot {
+    return this.spots[this.targetSpotId] ?? this.spots[0];
+  }
+
+  private beginSearching(): void {
+    this.phase = 'searching';
+    this.phaseTimer = 0;
+    this.peekWiggleTimer = 1.4;
+    const target = this.getTargetSpot();
     this.hint.setEnabled(true);
     this.hint.setConfig({ mode: 'tap', x1: target.x, y1: target.y });
+  }
+
+  private triggerFound(): void {
+    if (this.phase === 'found' || this.phase === 'celebrate') return;
+    const target = this.getTargetSpot();
+    target.checked = true;
+    target.shakeAnim = 1;
+    this.peekLevel = 2;
+    this.isSwipingTarget = false;
+    this.phase = 'found';
+    this.phaseTimer = 0;
+    this.foundAnimals.add(this.currentAnimal());
+    this.hint.setEnabled(false);
+    this.hint.setConfig(null);
+
+    audio.playDing();
+    audio.playChirp(1.1 + this.roundIndex * 0.08);
+    this.particles.confetti(target.x, target.y - 30, 32);
+  }
+
+  private startCelebration(): void {
+    this.phase = 'celebrate';
+    this.phaseTimer = 0;
+    this.hint.setEnabled(false);
+    this.hint.setConfig(null);
+    audio.playFanfare();
+    this.particles.confetti(VIRTUAL_WIDTH / 2, 260, 72);
+
+    const coords = [
+      { x: 240, y: 270 },
+      { x: 440, y: 235 },
+      { x: 640, y: 220 },
+      { x: 840, y: 235 },
+      { x: 1040, y: 270 }
+    ];
+    this.celebrateFriends = this.roundOrder.map((animal, idx) => ({
+      animal,
+      x: coords[idx].x,
+      y: coords[idx].y,
+      bounce: 1,
+      phase: idx * 0.9
+    }));
+  }
+
+  private spawnDecoy(spot: HidingSpot): void {
+    const kinds: DecoyKind[] = ['butterfly', 'ladybug', 'apple', 'bird'];
+    const kind = kinds[Math.floor(Math.random() * kinds.length)];
+    const vx = kind === 'apple' ? (Math.random() < 0.5 ? -85 : 85) : (Math.random() - 0.5) * 90;
+    const vy = kind === 'apple' ? -130 : -110 - Math.random() * 55;
+    this.decoys.push({
+      kind,
+      x: spot.x,
+      y: spot.y - 24,
+      vx,
+      vy,
+      life: 1.5,
+      maxLife: 1.5,
+      phase: Math.random() * Math.PI * 2
+    });
   }
 
   public update(dt: number): void {
@@ -478,37 +648,115 @@ export class HideAndSeekScene implements Scene {
       if (c.x > VIRTUAL_WIDTH + 180) c.x = -180;
     }
 
-    this.peekTimer += dt;
-    if (this.peekTimer > 2.1) {
-      this.peekTimer = 0;
-      const unfound = this.spots.filter((s) => !s.found);
-      if (unfound.length > 0) {
-        const pick = unfound[Math.floor(Math.random() * unfound.length)];
-        this.activePeekIndex = pick.id;
-        pick.wiggleAnim = 1;
-      }
-    }
-
-    let foundCount = 0;
     for (const spot of this.spots) {
-      if (spot.found) {
-        foundCount++;
-        spot.popAnim = Math.min(1, spot.popAnim + dt * 3.4);
-      }
-      if (spot.wiggleAnim > 0) {
-        spot.wiggleAnim = Math.max(0, spot.wiggleAnim - dt * 1.4);
-      }
-      if (spot.bounceAnim > 0) {
-        spot.bounceAnim = Math.max(0, spot.bounceAnim - dt * 2.8);
-      }
+      if (spot.wiggleAnim > 0) spot.wiggleAnim = Math.max(0, spot.wiggleAnim - dt * 1.4);
+      if (spot.shakeAnim > 0) spot.shakeAnim = Math.max(0, spot.shakeAnim - dt * 2.6);
     }
 
-    if (foundCount === this.spots.length && !this.celebrated) {
-      this.allFoundTimer += dt;
-      if (this.allFoundTimer >= 0.75) {
-        this.celebrated = true;
-        audio.playFanfare();
-        this.particles.confetti(VIRTUAL_WIDTH / 2, 260, 68);
+    for (let i = this.decoys.length - 1; i >= 0; i--) {
+      const d = this.decoys[i];
+      d.life -= dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      if (d.kind === 'apple' || d.kind === 'ladybug') {
+        d.vy += 320 * dt;
+      } else {
+        d.x += Math.sin(this.time * 7 + d.phase) * 45 * dt;
+      }
+      if (d.life <= 0) this.decoys.splice(i, 1);
+    }
+
+    this.phaseTimer += dt;
+
+    if (this.phase === 'intro') {
+      if (this.phaseTimer >= 0.95) {
+        this.phase = 'hiding';
+        this.phaseTimer = 0;
+      }
+      return;
+    }
+
+    if (this.phase === 'hiding') {
+      const dur = this.roundIndex <= 1 ? 1.05 : 0.68;
+      if (this.phaseTimer >= dur) {
+        const target = this.getTargetSpot();
+        target.shakeAnim = 0.8;
+        audio.playPop(1.1);
+        this.particles.burst(target.x, target.y - 10, 12, ['#66BB6A', '#FFD54F'], {
+          shape: 'circle',
+          minSpeed: 60,
+          maxSpeed: 180
+        });
+
+        if (this.roundIndex >= 3) {
+          const candidates = this.spots.filter((s) => s.id !== this.targetSpotId);
+          const partner = candidates[Math.floor(Math.random() * candidates.length)];
+          this.shufflePair = {
+            aIdx: this.targetSpotId,
+            bIdx: partner.id,
+            ax: target.x,
+            ay: target.y,
+            bx: partner.x,
+            by: partner.y
+          };
+          this.phase = 'shuffling';
+          this.phaseTimer = 0;
+        } else {
+          this.beginSearching();
+        }
+      }
+      return;
+    }
+
+    if (this.phase === 'shuffling' && this.shufflePair) {
+      const dur = 0.9;
+      const t = Math.min(1, this.phaseTimer / dur);
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const arc = Math.sin(t * Math.PI) * 58;
+      const sp = this.shufflePair;
+      const spotA = this.spots[sp.aIdx];
+      const spotB = this.spots[sp.bIdx];
+      spotA.x = sp.ax + (sp.bx - sp.ax) * ease;
+      spotA.y = sp.ay + (sp.by - sp.ay) * ease - arc;
+      spotB.x = sp.bx + (sp.ax - sp.bx) * ease;
+      spotB.y = sp.by + (sp.ay - sp.by) * ease + arc;
+
+      if (t >= 1) {
+        spotA.x = sp.bx;
+        spotA.y = sp.by;
+        spotB.x = sp.ax;
+        spotB.y = sp.ay;
+        this.shufflePair = null;
+        this.beginSearching();
+      }
+      return;
+    }
+
+    if (this.phase === 'searching') {
+      this.peekWiggleTimer += dt;
+      if (this.peekWiggleTimer >= 2.3) {
+        this.peekWiggleTimer = 0;
+        const target = this.getTargetSpot();
+        target.wiggleAnim = 1;
+        audio.playChirp(0.85 + this.roundIndex * 0.06);
+      }
+      return;
+    }
+
+    if (this.phase === 'found') {
+      if (this.phaseTimer >= 1.35) {
+        if (this.roundIndex + 1 < this.roundOrder.length) {
+          this.startRound(this.roundIndex + 1);
+        } else {
+          this.startCelebration();
+        }
+      }
+      return;
+    }
+
+    if (this.phase === 'celebrate') {
+      for (const f of this.celebrateFriends) {
+        if (f.bounce > 0) f.bounce = Math.max(0, f.bounce - dt * 2.5);
       }
     }
   }
@@ -517,7 +765,7 @@ export class HideAndSeekScene implements Scene {
     if (this.homeButton.onPointerDown(p)) return;
     this.hint.notifyActivity();
 
-    if (this.celebrated) {
+    if (this.phase === 'celebrate') {
       if (hitTestCircle(END_REPLAY_BTN, p.x, p.y)) {
         audio.playPop(1.2);
         this.enter();
@@ -528,48 +776,90 @@ export class HideAndSeekScene implements Scene {
         this.onBack();
         return;
       }
+      for (const f of this.celebrateFriends) {
+        if (Math.hypot(p.x - f.x, p.y - f.y) <= 68) {
+          f.bounce = 1;
+          audio.playChirp(1.05);
+          this.particles.burst(f.x, f.y - 35, 8, ['#FFD54F', '#FF80AB'], {
+            shape: 'heart',
+            minSpeed: 50,
+            maxSpeed: 150
+          });
+          return;
+        }
+      }
+      return;
     }
+
+    if (this.phase !== 'searching') return;
 
     for (const spot of this.spots) {
       const dx = p.x - spot.x;
       const dy = p.y - spot.y;
-      if (dx * dx + dy * dy <= (spot.r + 22) * (spot.r + 22)) {
-        if (!spot.found) {
-          spot.found = true;
-          spot.popAnim = 0.05;
-          spot.bounceAnim = 1;
-          audio.playPop(1.15);
-          audio.playChirp(0.95 + spot.id * 0.08);
+      if (dx * dx + dy * dy > (spot.r + 22) * (spot.r + 22)) continue;
+
+      if (spot.id === this.targetSpotId) {
+        if (this.peekLevel === 0) {
+          this.peekLevel = 1;
+          spot.shakeAnim = 1;
+          this.swipeAccum = 0;
+          this.isSwipingTarget = true;
+          this.lastSwipeX = p.x;
+          this.lastSwipeY = p.y;
+          audio.playPop(1.1);
+          audio.playChirp(1.05);
           this.particles.burst(
             spot.x,
-            spot.y - 20,
-            22,
-            ['#66BB6A', '#FFD54F', '#FF80AB', '#FFF59D'],
-            { shape: 'star', minSpeed: 90, maxSpeed: 280 }
+            spot.y - 25,
+            16,
+            ['#66BB6A', '#FFD54F', '#FFF59D'],
+            { shape: 'star', minSpeed: 70, maxSpeed: 210 }
           );
-          this.updateHintTarget();
+          this.hint.setConfig({ mode: 'tap', x1: spot.x, y1: spot.y });
         } else {
-          spot.bounceAnim = 1;
-          audio.playChirp(1.05 + spot.id * 0.08);
-          this.particles.burst(
-            spot.x,
-            spot.y - 38,
-            8,
-            ['#FFD54F', '#FF80AB'],
-            { shape: 'heart', minSpeed: 60, maxSpeed: 160 }
-          );
+          this.triggerFound();
         }
         return;
       }
+
+      if (!spot.checked) {
+        spot.checked = true;
+        spot.shakeAnim = 0.85;
+        audio.playBubble();
+        this.spawnDecoy(spot);
+        this.particles.burst(spot.x, spot.y - 16, 10, ['#FFFFFF', '#AED581'], {
+          shape: 'circle',
+          minSpeed: 50,
+          maxSpeed: 150
+        });
+      } else {
+        spot.shakeAnim = 0.5;
+        audio.playBubble();
+      }
+      return;
     }
   }
 
   public onPointerMove(p: PointerState): void {
     this.homeButton.onPointerMove(p);
+    if (this.phase !== 'searching' || !p.isDown || this.peekLevel !== 1 || !this.isSwipingTarget) {
+      return;
+    }
+    const target = this.getTargetSpot();
+    const distFromTarget = Math.hypot(p.x - target.x, p.y - target.y);
+    if (distFromTarget <= target.r + 36) {
+      this.swipeAccum += Math.hypot(p.x - this.lastSwipeX, p.y - this.lastSwipeY);
+      this.lastSwipeX = p.x;
+      this.lastSwipeY = p.y;
+      if (this.swipeAccum >= 40) {
+        this.triggerFound();
+      }
+    }
   }
 
   public onPointerUp(p: PointerState): void {
     this.homeButton.onPointerUp(p);
+    this.isSwipingTarget = false;
   }
 
   private drawBackdrop(ctx: CanvasRenderingContext2D): void {
@@ -587,7 +877,6 @@ export class HideAndSeekScene implements Scene {
       bounds.bottom - bounds.top
     );
 
-    // Warm sun
     ctx.save();
     ctx.translate(1090, 96);
     ctx.fillStyle = 'rgba(255, 224, 102, 0.35)';
@@ -600,7 +889,6 @@ export class HideAndSeekScene implements Scene {
     ctx.fill();
     ctx.restore();
 
-    // Fluffy clouds
     for (const c of this.clouds) {
       ctx.save();
       ctx.translate(c.x, c.y);
@@ -614,7 +902,6 @@ export class HideAndSeekScene implements Scene {
       ctx.restore();
     }
 
-    // Soft rolling meadow hills
     ctx.fillStyle = '#8FD65C';
     ctx.beginPath();
     ctx.ellipse(320, 415, 450, 95, 0, Math.PI, Math.PI * 2);
@@ -625,39 +912,61 @@ export class HideAndSeekScene implements Scene {
     ctx.fill();
   }
 
-  private drawSpotProp(
-    ctx: CanvasRenderingContext2D,
-    spot: HidingSpot,
-    isFaded: boolean
-  ): void {
+  private drawPawPrints(ctx: CanvasRenderingContext2D): void {
+    if (this.phase !== 'searching' || this.roundIndex > 1) return;
+    const target = this.getTargetSpot();
+    const sx = 640;
+    const sy = 365;
+    const count = 4;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(72, 128, 42, 0.34)';
+    for (let i = 1; i <= count; i++) {
+      const t = i / (count + 1);
+      const px = sx + (target.x - sx) * t + (i % 2 === 0 ? -9 : 9);
+      const py = sy + (target.y - sy) * t + 26;
+      ctx.beginPath();
+      ctx.ellipse(px, py, 7, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(px - 6, py - 7, 2.8, 0, Math.PI * 2);
+      ctx.arc(px, py - 9, 2.8, 0, Math.PI * 2);
+      ctx.arc(px + 6, py - 7, 2.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  private drawSpotProp(ctx: CanvasRenderingContext2D, spot: HidingSpot): void {
+    const isTarget = spot.id === this.targetSpotId;
     const wiggle =
-      !spot.found && spot.wiggleAnim > 0
-        ? Math.sin(spot.wiggleAnim * Math.PI * 4) * 0.08
-        : 0;
-    const isPeeking = !spot.found && this.activePeekIndex === spot.id;
+      spot.wiggleAnim > 0 ? Math.sin(spot.wiggleAnim * Math.PI * 4) * 0.08 : 0;
+    const shake =
+      spot.shakeAnim > 0 ? Math.sin(spot.shakeAnim * Math.PI * 6) * 0.12 : 0;
 
     ctx.save();
     ctx.translate(spot.x, spot.y);
-    ctx.rotate(wiggle);
-    if (isFaded) {
+    ctx.rotate(wiggle + shake);
+    if (spot.checked) {
       ctx.globalAlpha = 0.35;
-      ctx.translate(0, 28);
+      ctx.translate(0, 26);
       ctx.scale(0.86, 0.72);
     }
 
-    // Shadow
     ctx.fillStyle = 'rgba(40, 80, 25, 0.2)';
     ctx.beginPath();
     ctx.ellipse(0, 52, 82, 20, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Subtle peeking ears/eyes when unfound and active
-    if (isPeeking) {
-      const peekY = -58 - Math.abs(Math.sin(this.time * 4)) * 12;
-      ctx.fillStyle = ANIMAL_COLORS[spot.animal];
+    // Subtle ear/tuft hint when target wiggles, or full half-peek after step 1
+    if (this.phase === 'searching' && isTarget && this.peekLevel === 1) {
+      drawAnimal(ctx, this.currentAnimal(), 0, -64 + Math.sin(this.time * 8) * 3, 0.88);
+    } else if (this.phase === 'searching' && isTarget && spot.wiggleAnim > 0.1) {
+      const peekY = -56 - Math.sin(spot.wiggleAnim * Math.PI) * 14;
+      ctx.fillStyle = ANIMAL_COLORS[this.currentAnimal()];
       ctx.beginPath();
-      ctx.arc(-16, peekY, 10, 0, Math.PI * 2);
-      ctx.arc(16, peekY, 10, 0, Math.PI * 2);
+      ctx.arc(-15, peekY, 10, 0, Math.PI * 2);
+      ctx.arc(15, peekY, 10, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -686,19 +995,16 @@ export class HideAndSeekScene implements Scene {
       ctx.arc(24, 10, 3.5, 0, Math.PI * 2);
       ctx.fill();
     } else if (spot.kind === 'tree') {
-      // Trunk
       ctx.fillStyle = '#8D5524';
       ctx.strokeStyle = '#5D3615';
       ctx.lineWidth = 3;
       drawRoundedPath(ctx, -38, -28, 76, 84, 18);
       ctx.fill();
       ctx.stroke();
-      // Dark hollow
       ctx.fillStyle = '#3B200D';
       ctx.beginPath();
       ctx.ellipse(0, 12, 22, 28, 0, 0, Math.PI * 2);
       ctx.fill();
-      // Canopy
       ctx.fillStyle = '#4CAF50';
       ctx.beginPath();
       ctx.arc(-36, -42, 34, 0, Math.PI * 2);
@@ -706,19 +1012,16 @@ export class HideAndSeekScene implements Scene {
       ctx.arc(0, -56, 44, 0, Math.PI * 2);
       ctx.fill();
     } else if (spot.kind === 'gift') {
-      // Gift box
       ctx.fillStyle = '#FF6B8B';
       ctx.strokeStyle = '#D63E62';
       ctx.lineWidth = 3;
       drawRoundedPath(ctx, -62, -26, 124, 80, 14);
       ctx.fill();
       ctx.stroke();
-      // Lid
       ctx.fillStyle = '#FF8FA6';
       drawRoundedPath(ctx, -68, -42, 136, 28, 10);
       ctx.fill();
       ctx.stroke();
-      // Ribbon
       ctx.fillStyle = '#FFD54F';
       ctx.fillRect(-12, -42, 24, 96);
       ctx.beginPath();
@@ -726,7 +1029,6 @@ export class HideAndSeekScene implements Scene {
       ctx.ellipse(18, -50, 16, 10, 0.35, 0, Math.PI * 2);
       ctx.fill();
     } else if (spot.kind === 'hay') {
-      // Golden haystack
       ctx.fillStyle = '#F7C948';
       ctx.strokeStyle = '#D99B16';
       ctx.lineWidth = 3;
@@ -745,8 +1047,31 @@ export class HideAndSeekScene implements Scene {
         ctx.lineTo(sx, 44);
         ctx.stroke();
       }
+    } else if (spot.kind === 'tent') {
+      ctx.fillStyle = '#4FC3F7';
+      ctx.strokeStyle = '#0288D1';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.moveTo(-82, 52);
+      ctx.lineTo(0, -64);
+      ctx.lineTo(82, 52);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#FFD54F';
+      ctx.beginPath();
+      ctx.moveTo(-36, 52);
+      ctx.lineTo(0, -64);
+      ctx.lineTo(36, 52);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#263238';
+      ctx.beginPath();
+      ctx.moveTo(-22, 52);
+      ctx.quadraticCurveTo(0, -8, 22, 52);
+      ctx.closePath();
+      ctx.fill();
     } else {
-      // Flower patch & pot
       ctx.fillStyle = '#5BB347';
       ctx.beginPath();
       ctx.ellipse(0, 26, 74, 30, 0, 0, Math.PI * 2);
@@ -784,26 +1109,42 @@ export class HideAndSeekScene implements Scene {
     const startX = VIRTUAL_WIDTH / 2 - 120;
     const y = 54;
     ctx.save();
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
     ctx.strokeStyle = '#73B94E';
-    ctx.lineWidth = 3;
-    drawRoundedPath(ctx, startX - 42, y - 30, 324, 60, 30);
+    ctx.lineWidth = 3.5;
+    drawRoundedPath(ctx, startX - 42, y - 32, 324, 64, 32);
     ctx.fill();
     ctx.stroke();
 
-    for (let i = 0; i < this.spots.length; i++) {
+    for (let i = 0; i < this.roundOrder.length; i++) {
       const cx = startX + i * 60;
-      const spot = this.spots[i];
+      const animal = this.roundOrder[i];
+      const isFound = this.foundAnimals.has(animal);
+      const isActive = i === this.roundIndex && this.phase !== 'celebrate';
+
+      if (isActive) {
+        const pulseR = 26 + Math.sin(this.time * 6) * 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, y, pulseR, 0, Math.PI * 2);
+        ctx.strokeStyle = '#FFB300';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+      }
+
       ctx.beginPath();
       ctx.arc(cx, y, 22, 0, Math.PI * 2);
-      ctx.fillStyle = spot.found ? ANIMAL_COLORS[spot.animal] : '#E2ECE2';
+      ctx.fillStyle = isFound
+        ? ANIMAL_COLORS[animal]
+        : isActive
+          ? '#FFF6D6'
+          : '#E2ECE2';
       ctx.fill();
       ctx.lineWidth = 3;
-      ctx.strokeStyle = spot.found ? '#FFFFFF' : '#B7C9B4';
+      ctx.strokeStyle = isFound || isActive ? '#FFFFFF' : '#B7C9B4';
       ctx.stroke();
 
-      if (spot.found) {
-        drawAnimal(ctx, spot.animal, cx, y + 1, 0.34);
+      if (isFound || isActive) {
+        drawAnimal(ctx, animal, cx, y + 1, 0.34);
       } else {
         ctx.fillStyle = '#99AD96';
         ctx.beginPath();
@@ -818,32 +1159,52 @@ export class HideAndSeekScene implements Scene {
     this.drawBackdrop(ctx);
     this.drawTopProgress(ctx);
 
-    for (const spot of this.spots) {
-      if (spot.found) {
-        this.drawSpotProp(ctx, spot, true);
-        const popScale = Math.min(1.12, spot.popAnim * 1.18);
-        const bounce = Math.sin(spot.bounceAnim * Math.PI) * 26;
-        const idleBob = Math.sin(this.time * 3 + spot.peekPhase) * 4;
-        drawAnimal(
-          ctx,
-          spot.animal,
-          spot.x,
-          spot.y - 16 - bounce + idleBob,
-          1.15 * popScale
-        );
-      } else {
-        this.drawSpotProp(ctx, spot, false);
+    if (this.phase === 'celebrate') {
+      for (const f of this.celebrateFriends) {
+        const b = Math.sin(f.bounce * Math.PI) * 26;
+        const bob = Math.sin(this.time * 3.2 + f.phase) * 5;
+        drawAnimal(ctx, f.animal, f.x, f.y - b + bob, 1.12);
       }
-    }
-
-    this.particles.render(ctx);
-
-    if (this.celebrated) {
+      this.particles.render(ctx);
       drawEndDishButtons(ctx, this.time, (c, x, y, r) => {
         drawHideSeekIcon(c, x, y, r * 0.9);
       });
+      this.hint.render(ctx);
+      this.homeButton.render(ctx);
+      return;
     }
 
+    this.drawPawPrints(ctx);
+
+    for (const spot of this.spots) {
+      this.drawSpotProp(ctx, spot);
+    }
+
+    for (const d of this.decoys) {
+      drawDecoy(ctx, d, this.time);
+    }
+
+    const animal = this.currentAnimal();
+    if (this.phase === 'intro') {
+      const waveY = Math.abs(Math.sin(this.time * 7)) * 18;
+      drawAnimal(ctx, animal, VIRTUAL_WIDTH / 2, 355 - waveY, 1.45);
+    } else if (this.phase === 'hiding') {
+      const dur = this.roundIndex <= 1 ? 1.05 : 0.68;
+      const t = Math.min(1, this.phaseTimer / dur);
+      const ease = 1 - Math.pow(1 - t, 2);
+      const target = this.getTargetSpot();
+      const ax = VIRTUAL_WIDTH / 2 + (target.x - VIRTUAL_WIDTH / 2) * ease;
+      const ay = 355 + (target.y - 355) * ease - Math.sin(t * Math.PI) * 115;
+      const scale = 1.45 - 0.85 * ease;
+      drawAnimal(ctx, animal, ax, ay, scale);
+    } else if (this.phase === 'found') {
+      const target = this.getTargetSpot();
+      const pop = Math.min(1.4, this.phaseTimer * 3.8);
+      const hop = Math.abs(Math.sin(this.phaseTimer * 7)) * 22;
+      drawAnimal(ctx, animal, target.x, target.y - 24 - hop, pop);
+    }
+
+    this.particles.render(ctx);
     this.hint.render(ctx);
     this.homeButton.render(ctx);
   }

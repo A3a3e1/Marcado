@@ -6,6 +6,12 @@ export type SpriteKey =
   | 'dish-icecream'
   | 'dish-borscht'
   | 'dish-pancakes'
+  | 'dish-sandwich'
+  | 'carwash-bg'
+  | 'car-firetruck'
+  | 'car-tractor'
+  | 'car-police'
+  | 'car-dumptruck'
   | 'teddy-chef'
   | 'ing-pepperoni'
   | 'ing-tomato'
@@ -29,6 +35,12 @@ const SPRITE_PATHS: Record<SpriteKey, string> = {
   'dish-icecream': './sprites/dish-icecream.png',
   'dish-borscht': './sprites/dish-borscht.png',
   'dish-pancakes': './sprites/dish-pancakes.png',
+  'dish-sandwich': './sprites/dish-sandwich.png',
+  'carwash-bg': './sprites/carwash-bg.png',
+  'car-firetruck': './sprites/car-firetruck.png',
+  'car-tractor': './sprites/car-tractor.png',
+  'car-police': './sprites/car-police.png',
+  'car-dumptruck': './sprites/car-dumptruck.png',
   'teddy-chef': './sprites/teddy-chef.png',
   'ing-pepperoni': './sprites/ing-pepperoni.png',
   'ing-tomato': './sprites/ing-tomato.png',

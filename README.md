@@ -169,14 +169,12 @@ npm run preview
 - `ing-banana.png` (скибочки банана)
 - `ing-butter.png` (шматочок масла)
 - `ing-syrup.png` (пляшечка меду/сиропу)
-- `dish-sandwich.png` (іконка Сендвіча для меню)
-- `dish-salad.png` (іконка Свіжого салату для меню)
+- `dish-salad.png` (іконка Свіжого салату для меню; `dish-sandwich.png` вже згенеровано й підключено)
 
 ### Хаб та Автомийка (і майбутні міні-ігри)
 - `hub-kitchen.png` (велика ілюстрована іконка гри Кухня)
 - `hub-carwash.png` (велика ілюстрована іконка гри Автомийка)
 - `hub-hideandseek.png`, `hub-balloons.png`, `hub-puzzles.png`, `hub-music.png` (іконки для нових міні-ігор хабу)
-- `carwash-bg.png` (фон сонячної автомийки)
-- `car-firetruck.png`, `car-tractor.png`, `car-police.png`, `car-dumptruck.png` (деталізовані спрайти машин)
+- Усі спрайти для Автомийки (`carwash-bg.png`, `car-firetruck.png`, `car-tractor.png`, `car-police.png`, `car-dumptruck.png`) вже згенеровано й підключено.
 - `hide-bunny.png`, `hide-cat.png`, `hide-duck.png`, `hide-frog.png`, а також фони та елементи схованок для Хованок
 - Ілюстровані деталі пазлів (ракета, потяг, будиночок, вітрильник) і спрайти для Ксилофону та Барабанів.

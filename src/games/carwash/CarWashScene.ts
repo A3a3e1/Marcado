@@ -1,7 +1,6 @@
 import { audio } from '../../engine/audio';
 import {
   drawEndDishButtons,
-  drawNextButton,
   drawStepProgressBar,
   END_HOME_BTN,
   END_REPLAY_BTN,
@@ -35,7 +34,9 @@ interface VehicleCard {
 
 const CAR_X = 640;
 const CAR_Y = 400;
-const NEXT_BTN = { x: 1180, y: 560, r: 58 };
+const NEXT_BTN = { x: 1135, y: 375, r: 74 };
+const TARGET_FOAM_PUFFS = 24;
+const MAX_FOAM_PUFFS = 32;
 
 const VEHICLE_CARDS: VehicleCard[] = [
   { id: 'firetruck', x: 430, y: 245, w: 350, h: 210, bg: '#FFF3F0', border: '#FF6B54' },
@@ -63,8 +64,12 @@ export class CarWashScene implements Scene {
   private isPointerDown = false;
   private toolX = 950;
   private toolY = 300;
+  private lastToolX = 0;
+  private lastToolY = 0;
   private lastFoamX = 0;
   private lastFoamY = 0;
+  private sprayCooldown = 0;
+  private stageReadyDingPlayed = false;
   private showEndButtons = false;
 
   constructor(
@@ -86,6 +91,8 @@ export class CarWashScene implements Scene {
     this.phase = 'pick';
     this.time = 0;
     this.isPointerDown = false;
+    this.sprayCooldown = 0;
+    this.stageReadyDingPlayed = false;
     this.showEndButtons = false;
     this.hint.setEnabled(true);
     this.hint.setConfig({ mode: 'tap', x1: VEHICLE_CARDS[0].x, y1: VEHICLE_CARDS[0].y });
@@ -104,9 +111,12 @@ export class CarWashScene implements Scene {
     this.honkFlash = 1;
     this.carBounce = 0;
     this.transitionTimer = 0;
+    this.isPointerDown = false;
+    this.sprayCooldown = 0;
+    this.stageReadyDingPlayed = false;
     this.showEndButtons = false;
     this.toolX = 960;
-    this.toolY = 290;
+    this.toolY = 270;
     audio.playHonk();
     this.hint.setConfig(null);
   }
@@ -117,6 +127,7 @@ export class CarWashScene implements Scene {
 
     if (this.honkFlash > 0) this.honkFlash = Math.max(0, this.honkFlash - dt * 2.5);
     if (this.carBounce > 0) this.carBounce = Math.max(0, this.carBounce - dt * 3.5);
+    if (this.sprayCooldown > 0) this.sprayCooldown = Math.max(0, this.sprayCooldown - dt);
 
     if (this.phase === 'drive_in') {
       this.carX += (CAR_X - this.carX) * Math.min(1, dt * 5.2);
@@ -124,26 +135,40 @@ export class CarWashScene implements Scene {
       if (Math.abs(CAR_X - this.carX) < 6) {
         this.carX = CAR_X;
         this.phase = 'mud';
+        this.stageReadyDingPlayed = false;
         this.hint.setEnabled(true);
         this.hint.setConfig({ mode: 'rub', x1: CAR_X - 110, y1: CAR_Y, x2: CAR_X + 110, y2: CAR_Y });
       }
-    } else if (this.phase === 'mud' && this.isMudCleaned()) {
-      this.transitionTimer += dt;
-      if (this.transitionTimer >= 0.7) {
-        this.transitionTimer = 0;
-        this.phase = 'foam';
-        this.hint.setConfig({ mode: 'rub', x1: CAR_X - 110, y1: CAR_Y - 20, x2: CAR_X + 110, y2: CAR_Y + 20 });
+    } else if (this.phase === 'mud') {
+      if (this.isMudCleaned() && !this.stageReadyDingPlayed) {
+        this.stageReadyDingPlayed = true;
+        this.isPointerDown = false;
+        audio.playDing();
+        this.particles.burst(CAR_X, CAR_Y - 40, 18, ['#FFD54F', '#4FC3F7', '#FFFFFF'], {
+          shape: 'star',
+          minSize: 7,
+          maxSize: 15
+        });
+        this.hint.setConfig({ mode: 'tap', x1: NEXT_BTN.x, y1: NEXT_BTN.y });
       }
-    } else if (this.phase === 'foam' && this.state.foamPuffs.length >= 14) {
-      this.transitionTimer += dt;
-      if (this.transitionTimer >= 0.7) {
-        this.transitionTimer = 0;
-        this.phase = 'rinse';
-        this.hint.setConfig({ mode: 'rub', x1: CAR_X - 110, y1: CAR_Y, x2: CAR_X + 110, y2: CAR_Y });
+    } else if (this.phase === 'foam') {
+      if (this.state.foamPuffs.length >= TARGET_FOAM_PUFFS && !this.stageReadyDingPlayed) {
+        this.stageReadyDingPlayed = true;
+        this.isPointerDown = false;
+        audio.playDing();
+        this.particles.burst(CAR_X, CAR_Y - 40, 18, ['#FFFFFF', '#B3E5FC', '#FFD54F'], {
+          shape: 'star',
+          minSize: 7,
+          maxSize: 15
+        });
+        this.hint.setConfig({ mode: 'tap', x1: NEXT_BTN.x, y1: NEXT_BTN.y });
       }
     } else if (this.phase === 'rinse' && this.isFoamRinsed()) {
+      if (this.transitionTimer === 0) {
+        this.isPointerDown = false;
+      }
       this.transitionTimer += dt;
-      if (this.transitionTimer >= 0.75) {
+      if (this.transitionTimer >= 0.65) {
         this.transitionTimer = 0;
         this.phase = 'celebrate';
         this.showEndButtons = true;
@@ -210,8 +235,8 @@ export class CarWashScene implements Scene {
     drawStepProgressBar(ctx, stepIdx, 4);
     this.homeButton.render(ctx);
 
-    if (this.canAdvanceManually()) {
-      drawNextButton(ctx, NEXT_BTN.x, NEXT_BTN.y, NEXT_BTN.r, this.time, 'arrow');
+    if (this.phase === 'mud' || this.phase === 'foam' || this.phase === 'rinse') {
+      this.drawNextToolButton(ctx);
     }
 
     if (this.phase === 'celebrate' && this.showEndButtons) {
@@ -223,6 +248,7 @@ export class CarWashScene implements Scene {
 
   public onPointerDown(p: PointerState): void {
     if (this.homeButton.onPointerDown(p)) return;
+    this.hint.notifyActivity();
 
     if (this.phase === 'pick') {
       for (const c of VEHICLE_CARDS) {
@@ -273,17 +299,22 @@ export class CarWashScene implements Scene {
     this.isPointerDown = true;
     this.toolX = p.x;
     this.toolY = p.y;
+    this.lastToolX = p.x;
+    this.lastToolY = p.y;
     this.lastFoamX = p.x;
     this.lastFoamY = p.y;
-    this.applyToolAt(p.x, p.y);
+    this.applyToolAt(p.x, p.y, 0, true);
   }
 
   public onPointerMove(p: PointerState): void {
     if (this.homeButton.onPointerMove(p)) return;
     if (!this.isPointerDown) return;
+    const moveDist = Math.hypot(p.x - this.lastToolX, p.y - this.lastToolY);
+    this.lastToolX = p.x;
+    this.lastToolY = p.y;
     this.toolX = p.x;
     this.toolY = p.y;
-    this.applyToolAt(p.x, p.y);
+    this.applyToolAt(p.x, p.y, moveDist, false);
   }
 
   public onPointerUp(p: PointerState): void {
@@ -291,49 +322,72 @@ export class CarWashScene implements Scene {
     this.isPointerDown = false;
   }
 
-  private applyToolAt(wx: number, wy: number): void {
+  private applyToolAt(wx: number, wy: number, moveDist: number, isTap: boolean): void {
     const ox = (wx - this.carX) / 1.05;
     const oy = (wy - CAR_Y) / 1.05;
 
     if (this.phase === 'mud') {
-      audio.playSpray();
-      this.particles.burst(wx - 28, wy + 4, 3, ['#81D4FA', '#E1F5FE'], {
-        minSpeed: 50,
-        maxSpeed: 150,
-        minSize: 4,
-        maxSize: 8,
-        life: 0.35
-      });
+      if (this.stageReadyDingPlayed) return;
+      if (!isTap && moveDist < 2) return;
+
+      if (this.sprayCooldown <= 0) {
+        this.sprayCooldown = 0.11;
+        audio.playSpray();
+        this.particles.burst(wx - 28, wy + 4, 3, ['#81D4FA', '#E1F5FE'], {
+          minSpeed: 50,
+          maxSpeed: 150,
+          minSize: 4,
+          maxSize: 8,
+          life: 0.35
+        });
+      }
+
+      const delta = isTap ? 0.06 : Math.min(0.11, moveDist * 0.0022);
       for (const m of this.state.mudSpots) {
         if (m.clean >= 1) continue;
-        if (Math.hypot(ox - m.ox, oy - m.oy) <= m.r + 58) {
-          m.clean = Math.min(1, m.clean + 0.34);
+        if (Math.hypot(ox - m.ox, oy - m.oy) <= m.r + 24) {
+          m.clean = Math.min(1, m.clean + delta);
           if (m.clean >= 1) {
             audio.playPop(1.15);
           }
         }
       }
     } else if (this.phase === 'foam') {
-      if (Math.hypot(ox, oy) <= 215 && Math.hypot(wx - this.lastFoamX, wy - this.lastFoamY) >= 34) {
-        this.lastFoamX = wx;
-        this.lastFoamY = wy;
-        this.addFoamPuff(ox, oy, wx, wy);
-      } else if (this.state.foamPuffs.length === 0 && Math.hypot(ox, oy) <= 215) {
-        this.addFoamPuff(ox, oy, wx, wy);
+      if (Math.hypot(ox, oy) > 215) return;
+      if (this.state.foamPuffs.length >= MAX_FOAM_PUFFS) return;
+      if (
+        this.state.foamPuffs.length === 0 ||
+        Math.hypot(wx - this.lastFoamX, wy - this.lastFoamY) >= 40
+      ) {
+        const tooClose = this.state.foamPuffs.some(
+          (f) => Math.hypot(ox - f.ox, oy - f.oy) < 28
+        );
+        if (!tooClose) {
+          this.lastFoamX = wx;
+          this.lastFoamY = wy;
+          this.addFoamPuff(ox, oy, wx, wy);
+        }
       }
     } else if (this.phase === 'rinse') {
-      audio.playSpray();
-      this.particles.burst(wx - 28, wy + 4, 3, ['#81D4FA', '#FFFFFF'], {
-        minSpeed: 50,
-        maxSpeed: 150,
-        minSize: 4,
-        maxSize: 8,
-        life: 0.35
-      });
+      if (!isTap && moveDist < 2) return;
+
+      if (this.sprayCooldown <= 0) {
+        this.sprayCooldown = 0.11;
+        audio.playSpray();
+        this.particles.burst(wx - 28, wy + 4, 3, ['#81D4FA', '#FFFFFF'], {
+          minSpeed: 50,
+          maxSpeed: 150,
+          minSize: 4,
+          maxSize: 8,
+          life: 0.35
+        });
+      }
+
+      const delta = isTap ? 0.07 : Math.min(0.12, moveDist * 0.0024);
       for (const f of this.state.foamPuffs) {
         if (f.rinsed >= 1) continue;
-        if (Math.hypot(ox - f.ox, oy - f.oy) <= f.r + 65) {
-          f.rinsed = Math.min(1, f.rinsed + 0.4);
+        if (Math.hypot(ox - f.ox, oy - f.oy) <= f.r + 28) {
+          f.rinsed = Math.min(1, f.rinsed + delta);
           if (f.rinsed >= 1) {
             audio.playBubble();
           }
@@ -343,9 +397,6 @@ export class CarWashScene implements Scene {
   }
 
   private addFoamPuff(ox: number, oy: number, wx: number, wy: number): void {
-    if (this.state.foamPuffs.length >= 22) {
-      this.state.foamPuffs.shift();
-    }
     this.state.foamPuffs.push({
       ox,
       oy,
@@ -360,6 +411,90 @@ export class CarWashScene implements Scene {
     });
   }
 
+  private getStageProgress(): number {
+    if (this.phase === 'mud') {
+      const total = this.state.mudSpots.length;
+      if (total === 0) return 1;
+      const sum = this.state.mudSpots.reduce((acc, m) => acc + Math.min(1, m.clean), 0);
+      return Math.min(1, sum / total);
+    }
+    if (this.phase === 'foam') {
+      return Math.min(1, this.state.foamPuffs.length / TARGET_FOAM_PUFFS);
+    }
+    if (this.phase === 'rinse') {
+      const total = this.state.foamPuffs.length;
+      if (total === 0) return 1;
+      const sum = this.state.foamPuffs.reduce((acc, f) => acc + Math.min(1, f.rinsed), 0);
+      return Math.min(1, sum / total);
+    }
+    return 1;
+  }
+
+  private drawNextToolButton(ctx: CanvasRenderingContext2D): void {
+    const unlocked = this.canAdvanceManually();
+    const progress = this.getStageProgress();
+    const pulse = unlocked ? 1 + Math.sin(this.time * 5.2) * 0.06 : 1;
+
+    ctx.save();
+    ctx.translate(NEXT_BTN.x, NEXT_BTN.y);
+    ctx.scale(pulse, pulse);
+
+    // Shadow
+    ctx.fillStyle = 'rgba(38, 50, 56, 0.22)';
+    ctx.beginPath();
+    ctx.arc(0, 7, NEXT_BTN.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Base circle
+    ctx.fillStyle = unlocked ? '#58B957' : '#F4F8FB';
+    ctx.strokeStyle = unlocked ? '#FFFFFF' : '#B0C4D4';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(0, 0, NEXT_BTN.r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Progress arc around rim
+    if (progress > 0) {
+      ctx.strokeStyle = unlocked ? '#FFE066' : '#4FC3F7';
+      ctx.lineWidth = 8;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.arc(0, 0, NEXT_BTN.r - 4, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+      ctx.stroke();
+    }
+
+    // Next tool icon preview
+    ctx.save();
+    if (!unlocked) ctx.globalAlpha = 0.65;
+    if (this.phase === 'mud') {
+      ctx.scale(0.68, 0.68);
+      drawYellowSponge(ctx, 0, 0);
+    } else if (this.phase === 'foam') {
+      ctx.scale(0.68, 0.68);
+      drawWaterHose(ctx, -10, -4, false);
+    } else {
+      ctx.fillStyle = '#FFD54F';
+      ctx.strokeStyle = '#E09F1F';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? 28 : 13;
+        const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+        const sx = Math.cos(ang) * rad;
+        const sy = Math.sin(ang) * rad;
+        if (i === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.restore();
+  }
+
   private isMudCleaned(): boolean {
     const cleaned = this.state.mudSpots.filter((m) => m.clean >= 1).length;
     return cleaned >= this.state.mudSpots.length;
@@ -372,20 +507,24 @@ export class CarWashScene implements Scene {
 
   private canAdvanceManually(): boolean {
     if (this.phase === 'mud') {
-      return this.state.mudSpots.filter((m) => m.clean >= 1).length >= 7;
+      return this.state.mudSpots.filter((m) => m.clean >= 1).length >= 14;
     }
     if (this.phase === 'foam') {
-      return this.state.foamPuffs.length >= 8;
+      return this.state.foamPuffs.length >= 18;
     }
     if (this.phase === 'rinse') {
       const rinsed = this.state.foamPuffs.filter((f) => f.rinsed >= 1).length;
-      return rinsed >= Math.max(1, this.state.foamPuffs.length - 2);
+      return rinsed >= Math.max(1, Math.ceil(this.state.foamPuffs.length * 0.9));
     }
     return false;
   }
 
   private advancePhase(): void {
     this.transitionTimer = 0;
+    this.isPointerDown = false;
+    this.stageReadyDingPlayed = false;
+    this.toolX = 960;
+    this.toolY = 270;
     if (this.phase === 'mud') {
       for (const m of this.state.mudSpots) m.clean = 1;
       this.phase = 'foam';

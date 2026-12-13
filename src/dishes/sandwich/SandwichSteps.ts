@@ -397,7 +397,7 @@ export class SandwichEatStep implements DishStep {
         bitesTaken: this.bitesTaken
       });
     } else {
-      drawEndDishButtons(ctx, this.time, drawSandwichIcon);
+      drawEndDishButtons(ctx, this.time, drawSandwichIcon, 'dish-sandwich');
     }
   }
 

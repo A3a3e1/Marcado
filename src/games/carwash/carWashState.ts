@@ -25,16 +25,22 @@ export class CarWashState {
     this.vehicleId = vehicleId;
     this.foamPuffs = [];
     this.mudSpots = [
-      { ox: -135, oy: 18, r: 34, clean: 0 },
-      { ox: -80, oy: -25, r: 30, clean: 0 },
-      { ox: -40, oy: 36, r: 36, clean: 0 },
-      { ox: 12, oy: -18, r: 32, clean: 0 },
-      { ox: 55, oy: 32, r: 34, clean: 0 },
-      { ox: 115, oy: -12, r: 32, clean: 0 },
-      { ox: 155, oy: 35, r: 30, clean: 0 },
-      { ox: -105, oy: 52, r: 28, clean: 0 },
-      { ox: 0, oy: -62, r: 28, clean: 0 },
-      { ox: 92, oy: 52, r: 30, clean: 0 }
+      { ox: -165, oy: 12, r: 30, clean: 0 },
+      { ox: -135, oy: 48, r: 28, clean: 0 },
+      { ox: -120, oy: -18, r: 32, clean: 0 },
+      { ox: -80, oy: -48, r: 28, clean: 0 },
+      { ox: -72, oy: 18, r: 34, clean: 0 },
+      { ox: -32, oy: 56, r: 32, clean: 0 },
+      { ox: -18, oy: -24, r: 34, clean: 0 },
+      { ox: 8, oy: -70, r: 26, clean: 0 },
+      { ox: 28, oy: 14, r: 36, clean: 0 },
+      { ox: 52, oy: -42, r: 30, clean: 0 },
+      { ox: 74, oy: 56, r: 30, clean: 0 },
+      { ox: 105, oy: -6, r: 34, clean: 0 },
+      { ox: 122, oy: -50, r: 28, clean: 0 },
+      { ox: 132, oy: 46, r: 32, clean: 0 },
+      { ox: 165, oy: 8, r: 28, clean: 0 },
+      { ox: -112, oy: 64, r: 26, clean: 0 }
     ];
   }
 }

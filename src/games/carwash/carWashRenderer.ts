@@ -1,5 +1,13 @@
+import { getSprite, SpriteKey } from '../../engine/sprites';
 import { Viewport } from '../../engine/viewport';
 import { FoamPuff, MudSpot, VehicleId } from './carWashState';
+
+const VEHICLE_SPRITES: Record<VehicleId, SpriteKey> = {
+  firetruck: 'car-firetruck',
+  tractor: 'car-tractor',
+  police: 'car-police',
+  dumptruck: 'car-dumptruck'
+};
 
 export function drawCarWashBackground(
   ctx: CanvasRenderingContext2D,
@@ -7,6 +15,19 @@ export function drawCarWashBackground(
   time: number
 ): void {
   const b = viewport.getVisibleWorldBounds();
+  const bgSprite = getSprite('carwash-bg');
+  if (bgSprite) {
+    const bw = b.right - b.left;
+    const bh = b.bottom - b.top;
+    const scale = Math.max(bw / bgSprite.naturalWidth, bh / bgSprite.naturalHeight);
+    const dw = bgSprite.naturalWidth * scale;
+    const dh = bgSprite.naturalHeight * scale;
+    const dx = b.left + (bw - dw) * 0.5;
+    const dy = b.top + (bh - dh) * 0.5;
+    ctx.drawImage(bgSprite, dx, dy, dw, dh);
+    return;
+  }
+
   const width = b.right - b.left;
   const roadY = 475;
 
@@ -123,19 +144,30 @@ export function drawVehicle(
   ctx.ellipse(0, 96, 215, 24, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  switch (id) {
-    case 'firetruck':
-      drawFireTruckBody(ctx, time, wheelRot, honkFlash);
-      break;
-    case 'tractor':
-      drawTractorBody(ctx, time, wheelRot, honkFlash);
-      break;
-    case 'police':
-      drawPoliceCarBody(ctx, time, wheelRot, honkFlash);
-      break;
-    case 'dumptruck':
-      drawDumpTruckBody(ctx, wheelRot, honkFlash);
-      break;
+  const spriteKey = VEHICLE_SPRITES[id];
+  const vehicleSprite = spriteKey ? getSprite(spriteKey) : null;
+  if (vehicleSprite) {
+    const drawW = 450;
+    const drawH = drawW * (vehicleSprite.naturalHeight / vehicleSprite.naturalWidth);
+    ctx.drawImage(vehicleSprite, -drawW * 0.5, -drawH * 0.5 - 38, drawW, drawH);
+    if (honkFlash > 0) {
+      drawHeadlightGlow(ctx, 206, 20, honkFlash);
+    }
+  } else {
+    switch (id) {
+      case 'firetruck':
+        drawFireTruckBody(ctx, time, wheelRot, honkFlash);
+        break;
+      case 'tractor':
+        drawTractorBody(ctx, time, wheelRot, honkFlash);
+        break;
+      case 'police':
+        drawPoliceCarBody(ctx, time, wheelRot, honkFlash);
+        break;
+      case 'dumptruck':
+        drawDumpTruckBody(ctx, wheelRot, honkFlash);
+        break;
+    }
   }
 
   // Mud splatters
