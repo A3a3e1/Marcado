@@ -101,7 +101,25 @@ const PROMPTS = {
   'drum-kick':
     'One square 1:1 2D game sprite on a solid pure white (#FFFFFF) background: a cute round bright red-and-gold toy bass drum seen straight-on from top-down circular view, with warm cream drumskin head and shiny golden star emblem in center, centered with generous pure white margin, NO drumsticks, NO shadow, NO corner frame, NO text.',
   'drum-cymbal':
-    'One square 1:1 2D game sprite on a solid pure white (#FFFFFF) background: a cute shiny golden brass kids toy cymbal seen straight-on from top-down circular view, with delicate concentric shimmer rings and warm bronze bell cap in center, centered with generous pure white margin, NO shadow, NO corner frame, NO text.'
+    'One square 1:1 2D game sprite on a solid pure white (#FFFFFF) background: a cute shiny golden brass kids toy cymbal seen straight-on from top-down circular view, with delicate concentric shimmer rings and warm bronze bell cap in center, centered with generous pure white margin, NO shadow, NO corner frame, NO text.',
+  'tool-shower':
+    'One square 1:1 2D game tool sprite on a solid pure white (#FFFFFF) background: a cute realistic painted storybook handheld car wash water spray gun / chrome-and-sky-blue shower head nozzle angled diagonally so the spray nozzle head points toward bottom-left and the grip handle points toward bottom-right, crisp friendly chunky toy shape, centered with generous white margin, NO water stream, NO hose tail, NO corner frame, NO text.',
+  'tool-sponge':
+    'One square 1:1 2D game tool sprite on a solid pure white (#FFFFFF) background: a cute plump realistic painted storybook bright yellow car-wash foam sponge with natural rounded pores, slight curved edges, and a couple of tiny glossy white soap bubbles on top, centered with generous white margin, NO ground shadow, NO corner frame, NO text.',
+  'fx-mud':
+    'One square 1:1 2D game splatter decal sprite on a solid pure white (#FFFFFF) background: a realistic painted storybook organic brown wet mud splatter splash with messy irregular blotchy edges, subtle glossy wet mud highlights, small streaks and tiny surrounding mud droplets (authentic irregular splatter shape, NOT a circle or ring), centered with white margin, NO corner frame, NO text.',
+  'fx-foam':
+    'One square 1:1 2D game decal sprite on a solid pure white (#FFFFFF) background: a fluffy realistic painted storybook cluster of glossy pastel sky-blue and creamy-white soap suds and overlapping shimmering bubbles with bright specular shine, organic cloud-like foam blob shape, centered with generous white margin, NO ground shadow, NO corner frame, NO text.',
+  'inst-tambourine':
+    'One square 1:1 2D game instrument sprite on a solid pure white (#FFFFFF) background: a cute chunky round wooden kids toy tambourine with shiny silver metal jingles around the bright teal-and-coral rim and warm cream drumskin head, top-down circular view, centered with generous white margin, NO ground shadow, NO corner frame, NO text.',
+  'inst-triangle':
+    'One square 1:1 2D game instrument sprite on a solid pure white (#FFFFFF) background: a cute shiny silver metallic musical steel triangle instrument with a colorful ribbon loop at top and a cheerful wooden/metal striker wand resting neatly beside it, warm painted storybook children game style, centered with generous white margin, NO ground shadow, NO corner frame, NO text.',
+  'inst-piano':
+    'One square 1:1 2D game instrument sprite on a solid pure white (#FFFFFF) background: a cute chunky colorful wooden kids toy baby grand / mini keyboard piano with smiling pastel pink-red body and crisp black-and-white keys, warm painted storybook children game style, centered with generous white margin, NO ground shadow, NO corner frame, NO text.',
+  'inst-guitar':
+    'One square 1:1 2D game instrument sprite on a solid pure white (#FFFFFF) background: a cute chunky warm honey-wood kids toy acoustic ukulele/guitar with colorful tuning pegs and star rosette around the soundhole, warm painted storybook children game style, centered with generous white margin, NO ground shadow, NO corner frame, NO text.',
+  'inst-trumpet':
+    'One square 1:1 2D game instrument sprite on a solid pure white (#FFFFFF) background: a cute chunky shiny golden brass kids toy trumpet horn with three colorful pearl valves, warm painted storybook children game style, centered with generous white margin, NO ground shadow, NO corner frame, NO text.'
 };
 
 async function generateOne(apiKey, name, prompt, outDir) {

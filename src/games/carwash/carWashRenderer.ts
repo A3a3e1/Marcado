@@ -172,49 +172,67 @@ export function drawVehicle(
 
   // Mud splatters
   if (options?.mudSpots) {
+    const mudSprite = getSprite('fx-mud');
     for (const m of options.mudSpots) {
       if (m.clean >= 1) continue;
-      const alpha = 1 - m.clean;
-      const r = m.r * (1 - m.clean * 0.45);
+      const alpha = Math.pow(1 - m.clean, 0.85);
+      const shrink = 1 - m.clean * 0.4;
+      const meltY = m.clean * 16;
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.translate(m.ox, m.oy);
-      ctx.fillStyle = '#795548';
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.arc(-r * 0.55, r * 0.25, r * 0.52, 0, Math.PI * 2);
-      ctx.arc(r * 0.52, -r * 0.2, r * 0.48, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.translate(m.ox, m.oy + meltY);
+      ctx.rotate(m.rot);
+      if (mudSprite) {
+        const size = m.r * 2.55 * shrink;
+        ctx.drawImage(mudSprite, -size * 0.5, -size * 0.5, size, size);
+      } else {
+        const r = m.r * shrink;
+        ctx.fillStyle = '#795548';
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.arc(-r * 0.55, r * 0.25, r * 0.52, 0, Math.PI * 2);
+        ctx.arc(r * 0.52, -r * 0.2, r * 0.48, 0, Math.PI * 2);
+        ctx.fill();
 
-      ctx.fillStyle = '#5D4037';
-      ctx.beginPath();
-      ctx.arc(r * 0.15, r * 0.15, r * 0.35, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.fillStyle = '#5D4037';
+        ctx.beginPath();
+        ctx.arc(r * 0.15, r * 0.15, r * 0.35, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
   }
 
   // Soap foam puffs
   if (options?.foamPuffs) {
+    const foamSprite = getSprite('fx-foam');
     for (const f of options.foamPuffs) {
       if (f.rinsed >= 1) continue;
       const alpha = 1 - f.rinsed;
-      const r = f.r * (1 - f.rinsed * 0.35);
+      const breathe = 1 + Math.sin(time * 3.5 + f.ox * 0.1) * 0.05;
+      const shrink = (1 - f.rinsed * 0.4) * breathe;
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.translate(f.ox, f.oy);
-      ctx.fillStyle = '#FFFFFF';
-      ctx.strokeStyle = '#B3E5FC';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
+      ctx.rotate(f.rot);
+      if (foamSprite) {
+        const size = f.r * 2.65 * shrink;
+        ctx.drawImage(foamSprite, -size * 0.5, -size * 0.5, size, size);
+      } else {
+        const r = f.r * shrink;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#B3E5FC';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
 
-      ctx.fillStyle = '#E1F5FE';
-      ctx.beginPath();
-      ctx.arc(-r * 0.28, -r * 0.28, r * 0.28, 0, Math.PI * 2);
-      ctx.fill();
+        ctx.fillStyle = '#E1F5FE';
+        ctx.beginPath();
+        ctx.arc(-r * 0.28, -r * 0.28, r * 0.28, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
   }
@@ -548,21 +566,96 @@ export function drawWaterHose(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
-  spraying: boolean
+  spraying: boolean,
+  time = 0,
+  showCord = true
 ): void {
   ctx.save();
   ctx.translate(x, y);
 
-  // Hose curve going down-right
-  ctx.strokeStyle = '#29B6F6';
-  ctx.lineWidth = 18;
-  ctx.lineCap = 'round';
-  ctx.beginPath();
-  ctx.moveTo(28, 12);
-  ctx.quadraticCurveTo(90, 48, 140, 135);
-  ctx.stroke();
+  // Smooth rubber hose going toward off-screen bottom-right
+  if (showCord) {
+    const endX = Math.max(160, 1340 - x);
+    const endY = Math.max(150, 680 - y);
+    ctx.strokeStyle = '#1E88E5';
+    ctx.lineWidth = 22;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(26, 32);
+    ctx.bezierCurveTo(60, 110, endX * 0.45, endY + 40, endX, endY);
+    ctx.stroke();
 
-  // Nozzle
+    ctx.strokeStyle = '#64B5F6';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(26, 30);
+    ctx.bezierCurveTo(60, 108, endX * 0.45, endY + 38, endX, endY - 2);
+    ctx.stroke();
+  }
+
+  // Animated pressurized water spray fan shooting toward bottom-left
+  if (spraying) {
+    const nozX = -38;
+    const nozY = 14;
+    const coneLen = 145;
+
+    ctx.save();
+    const sprayGrad = ctx.createLinearGradient(nozX, nozY, nozX - coneLen, nozY + 85);
+    sprayGrad.addColorStop(0, 'rgba(180, 238, 255, 0.72)');
+    sprayGrad.addColorStop(0.65, 'rgba(125, 218, 255, 0.42)');
+    sprayGrad.addColorStop(1, 'rgba(225, 248, 255, 0)');
+    ctx.fillStyle = sprayGrad;
+    ctx.beginPath();
+    ctx.moveTo(nozX + 6, nozY - 12);
+    ctx.lineTo(nozX - coneLen - 16, nozY + 42);
+    ctx.quadraticCurveTo(nozX - coneLen, nozY + 95, nozX - coneLen + 36, nozY + 114);
+    ctx.lineTo(nozX - 4, nozY + 14);
+    ctx.closePath();
+    ctx.fill();
+
+    // Animated jet streaks
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 7; i++) {
+      const spread = -0.35 + (i / 6) * 0.65;
+      const angle = Math.PI * 0.8 + spread;
+      const phase = (time * 320 + i * 28) % 120;
+      const startDist = phase;
+      const len = 26 + (i % 3) * 8;
+      const x1 = nozX + Math.cos(angle) * startDist;
+      const y1 = nozY + Math.sin(angle) * startDist;
+      const x2 = nozX + Math.cos(angle) * (startDist + len);
+      const y2 = nozY + Math.sin(angle) * (startDist + len);
+      ctx.strokeStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.92)' : 'rgba(129, 212, 250, 0.88)';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    // Impact splash ring
+    const splashPulse = 0.6 + Math.sin(time * 22) * 0.3;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.ellipse(nozX - 96, nozY + 70, 26 * splashPulse, 13 * splashPulse, -0.35, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Slight spray vibration when trigger is held
+  const jitterX = spraying ? Math.sin(time * 48) * 1.5 : 0;
+  const jitterY = spraying ? Math.cos(time * 52) * 1.5 : 0;
+  ctx.translate(jitterX, jitterY);
+
+  const showerSprite = getSprite('tool-shower');
+  if (showerSprite) {
+    ctx.drawImage(showerSprite, -58, -56, 116, 116);
+    ctx.restore();
+    return;
+  }
+
+  // Vector fallback nozzle
   ctx.rotate(-0.45);
   ctx.fillStyle = '#0288D1';
   ctx.strokeStyle = '#01579B';
@@ -571,25 +664,33 @@ export function drawWaterHose(
   ctx.roundRect(-34, -14, 62, 28, 10);
   ctx.fill();
   ctx.stroke();
-
-  if (spraying) {
-    ctx.strokeStyle = 'rgba(179, 229, 252, 0.9)';
-    ctx.lineWidth = 5;
-    for (const sy of [-10, 0, 10]) {
-      ctx.beginPath();
-      ctx.moveTo(-36, sy);
-      ctx.lineTo(-78, sy * 1.8);
-      ctx.stroke();
-    }
-  }
   ctx.restore();
 }
 
-export function drawYellowSponge(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+export function drawYellowSponge(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  scrubbing = false,
+  time = 0
+): void {
   ctx.save();
   ctx.translate(x, y);
-  ctx.rotate(-0.18);
+  if (scrubbing) {
+    const sx = 1 + Math.sin(time * 24) * 0.09;
+    const sy = 1 - Math.sin(time * 24) * 0.08;
+    ctx.scale(sx, sy);
+    ctx.rotate(Math.sin(time * 18) * 0.08);
+  }
 
+  const spongeSprite = getSprite('tool-sponge');
+  if (spongeSprite) {
+    ctx.drawImage(spongeSprite, -56, -56, 112, 112);
+    ctx.restore();
+    return;
+  }
+
+  ctx.rotate(-0.18);
   ctx.fillStyle = 'rgba(93, 64, 55, 0.2)';
   ctx.beginPath();
   ctx.roundRect(-48, -22, 96, 56, 18);

@@ -36,6 +36,15 @@ export type SpriteKey =
   | 'drum-bongo'
   | 'drum-kick'
   | 'drum-cymbal'
+  | 'tool-shower'
+  | 'tool-sponge'
+  | 'fx-mud'
+  | 'fx-foam'
+  | 'inst-tambourine'
+  | 'inst-triangle'
+  | 'inst-piano'
+  | 'inst-guitar'
+  | 'inst-trumpet'
   | 'teddy-chef'
   | 'ing-pepperoni'
   | 'ing-tomato'
@@ -102,6 +111,15 @@ const SPRITE_PATHS: Record<SpriteKey, string> = {
   'drum-bongo': './sprites/drum-bongo.png',
   'drum-kick': './sprites/drum-kick.png',
   'drum-cymbal': './sprites/drum-cymbal.png',
+  'tool-shower': './sprites/tool-shower.png',
+  'tool-sponge': './sprites/tool-sponge.png',
+  'fx-mud': './sprites/fx-mud.png',
+  'fx-foam': './sprites/fx-foam.png',
+  'inst-tambourine': './sprites/inst-tambourine.png',
+  'inst-triangle': './sprites/inst-triangle.png',
+  'inst-piano': './sprites/inst-piano.png',
+  'inst-guitar': './sprites/inst-guitar.png',
+  'inst-trumpet': './sprites/inst-trumpet.png',
   'teddy-chef': './sprites/teddy-chef.png',
   'ing-pepperoni': './sprites/ing-pepperoni.png',
   'ing-tomato': './sprites/ing-tomato.png',

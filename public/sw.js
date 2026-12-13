@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marcade-kitchen-v11';
+const CACHE_NAME = 'marcade-kitchen-v13';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -43,6 +43,15 @@ const CORE_ASSETS = [
   './sprites/drum-bongo.png',
   './sprites/drum-kick.png',
   './sprites/drum-cymbal.png',
+  './sprites/tool-shower.png',
+  './sprites/tool-sponge.png',
+  './sprites/fx-mud.png',
+  './sprites/fx-foam.png',
+  './sprites/inst-tambourine.png',
+  './sprites/inst-triangle.png',
+  './sprites/inst-piano.png',
+  './sprites/inst-guitar.png',
+  './sprites/inst-trumpet.png',
   './sprites/teddy-chef.png',
   './sprites/ing-pepperoni.png',
   './sprites/ing-tomato.png',

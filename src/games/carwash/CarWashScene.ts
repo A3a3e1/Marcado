@@ -33,7 +33,7 @@ interface VehicleCard {
 }
 
 const CAR_X = 640;
-const CAR_Y = 400;
+const CAR_Y = 478;
 const NEXT_BTN = { x: 1135, y: 375, r: 74 };
 const TARGET_FOAM_PUFFS = 24;
 const MAX_FOAM_PUFFS = 32;
@@ -219,9 +219,9 @@ export class CarWashScene implements Scene {
     });
 
     if (this.phase === 'mud' || this.phase === 'rinse') {
-      drawWaterHose(ctx, this.toolX, this.toolY, this.isPointerDown);
+      drawWaterHose(ctx, this.toolX, this.toolY, this.isPointerDown, this.time);
     } else if (this.phase === 'foam') {
-      drawYellowSponge(ctx, this.toolX, this.toolY);
+      drawYellowSponge(ctx, this.toolX, this.toolY, this.isPointerDown, this.time);
     }
 
     const stepIdx =
@@ -343,14 +343,26 @@ export class CarWashScene implements Scene {
       }
 
       const delta = isTap ? 0.06 : Math.min(0.11, moveDist * 0.0022);
+      let washedAnyMud = false;
       for (const m of this.state.mudSpots) {
         if (m.clean >= 1) continue;
         if (Math.hypot(ox - m.ox, oy - m.oy) <= m.r + 24) {
           m.clean = Math.min(1, m.clean + delta);
+          washedAnyMud = true;
           if (m.clean >= 1) {
             audio.playPop(1.15);
           }
         }
+      }
+      if (washedAnyMud && Math.random() < 0.65) {
+        this.particles.burst(wx - 44, wy + 30, 3, ['#8D6E63', '#6D4C41', '#81D4FA'], {
+          minSpeed: 40,
+          maxSpeed: 130,
+          minSize: 5,
+          maxSize: 9,
+          gravity: 420,
+          life: 0.45
+        });
       }
     } else if (this.phase === 'foam') {
       if (Math.hypot(ox, oy) > 215) return;
@@ -401,13 +413,15 @@ export class CarWashScene implements Scene {
       ox,
       oy,
       r: 26 + Math.random() * 14,
+      rot: (Math.random() - 0.5) * 0.8,
       rinsed: 0
     });
     audio.playBubble();
-    this.particles.burst(wx, wy, 4, ['#FFFFFF', '#B3E5FC'], {
-      minSize: 5,
-      maxSize: 10,
-      life: 0.45
+    this.particles.burst(wx, wy, 5, ['#FFFFFF', '#B3E5FC', '#E1F5FE'], {
+      minSize: 6,
+      maxSize: 12,
+      gravity: -90,
+      life: 0.65
     });
   }
 
@@ -468,11 +482,11 @@ export class CarWashScene implements Scene {
     ctx.save();
     if (!unlocked) ctx.globalAlpha = 0.65;
     if (this.phase === 'mud') {
-      ctx.scale(0.68, 0.68);
-      drawYellowSponge(ctx, 0, 0);
+      ctx.scale(0.82, 0.82);
+      drawYellowSponge(ctx, 0, 0, false, this.time);
     } else if (this.phase === 'foam') {
-      ctx.scale(0.68, 0.68);
-      drawWaterHose(ctx, -10, -4, false);
+      ctx.scale(0.82, 0.82);
+      drawWaterHose(ctx, 0, 0, false, this.time, false);
     } else {
       ctx.fillStyle = '#FFD54F';
       ctx.strokeStyle = '#E09F1F';

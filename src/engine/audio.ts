@@ -903,7 +903,9 @@ class SoundEngine {
     overtone.stop(now + 0.22);
   }
 
-  public playDrum(kind: 'kick' | 'bongo' | 'cymbal'): void {
+  public playDrum(
+    kind: 'kick' | 'bongo' | 'cymbal' | 'tambourine' | 'triangle'
+  ): void {
     const ctx = this.ensureContext();
     if (!ctx) return;
 
@@ -945,6 +947,64 @@ class SoundEngine {
       return;
     }
 
+    if (kind === 'tambourine') {
+      // Wood frame tap
+      const tap = ctx.createOscillator();
+      const tapGain = ctx.createGain();
+      tap.type = 'triangle';
+      tap.frequency.setValueAtTime(260, now);
+      tap.frequency.exponentialRampToValueAtTime(140, now + 0.06);
+      tapGain.gain.setValueAtTime(0.18, now);
+      tapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      tap.connect(tapGain);
+      tapGain.connect(ctx.destination);
+      tap.start(now);
+      tap.stop(now + 0.08);
+
+      // Dual-burst metallic jingle
+      for (const offset of [0, 0.065]) {
+        const jingle = ctx.createBufferSource();
+        jingle.buffer = this.getNoiseBuffer(ctx);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.setValueAtTime(5500, now + offset);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.001, now + offset);
+        gain.gain.linearRampToValueAtTime(0.22, now + offset + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.14);
+
+        jingle.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        jingle.start(now + offset);
+        jingle.stop(now + offset + 0.16);
+      }
+      return;
+    }
+
+    if (kind === 'triangle') {
+      const partials = [
+        { f: 2400, amp: 0.2, dec: 0.9 },
+        { f: 4180, amp: 0.1, dec: 0.68 },
+        { f: 6250, amp: 0.055, dec: 0.48 }
+      ];
+      for (const p of partials) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(p.f, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(p.amp, now + 0.005);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + p.dec);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + p.dec + 0.02);
+      }
+      return;
+    }
+
     // Cymbal splash
     const noise = ctx.createBufferSource();
     noise.buffer = this.getNoiseBuffer(ctx);
@@ -962,6 +1022,114 @@ class SoundEngine {
     gain.connect(ctx.destination);
     noise.start(now);
     noise.stop(now + 0.5);
+  }
+
+  public playMelodicNote(
+    instrument: 'xylophone' | 'piano' | 'guitar' | 'trumpet',
+    freq: number
+  ): void {
+    if (instrument === 'xylophone') {
+      this.playXylophoneNote(freq);
+      return;
+    }
+
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    if (instrument === 'piano') {
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2600, now);
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.001, now);
+      master.gain.linearRampToValueAtTime(0.32, now + 0.008);
+      master.gain.exponentialRampToValueAtTime(0.001, now + 0.85);
+
+      filter.connect(master);
+      master.connect(ctx.destination);
+
+      const specs: [OscillatorType, number, number][] = [
+        ['triangle', 1, 0.7],
+        ['sine', 2, 0.22],
+        ['sine', 3, 0.08]
+      ];
+      for (const [type, mult, weight] of specs) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq * mult, now);
+        g.gain.setValueAtTime(weight, now);
+        osc.connect(g);
+        g.connect(filter);
+        osc.start(now);
+        osc.stop(now + 0.88);
+      }
+      return;
+    }
+
+    if (instrument === 'guitar') {
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(3200, now);
+      filter.frequency.exponentialRampToValueAtTime(650, now + 0.45);
+
+      const master = ctx.createGain();
+      master.gain.setValueAtTime(0.001, now);
+      master.gain.linearRampToValueAtTime(0.28, now + 0.007);
+      master.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+
+      filter.connect(master);
+      master.connect(ctx.destination);
+
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      osc1.type = 'sawtooth';
+      osc2.type = 'triangle';
+      osc1.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * 1.003, now);
+      osc1.connect(filter);
+      osc2.connect(filter);
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 0.68);
+      osc2.stop(now + 0.68);
+      return;
+    }
+
+    // Trumpet: brass horn with filter swell and gentle vibrato
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.Q.setValueAtTime(2.5, now);
+    filter.frequency.setValueAtTime(500, now);
+    filter.frequency.linearRampToValueAtTime(1900, now + 0.045);
+    filter.frequency.exponentialRampToValueAtTime(1250, now + 0.44);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.25, now + 0.04);
+    gain.gain.setValueAtTime(0.22, now + 0.28);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+
+    const osc = ctx.createOscillator();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(freq, now);
+
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    lfo.frequency.setValueAtTime(6, now);
+    lfoGain.gain.setValueAtTime(4.5, now);
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    lfo.start(now);
+    osc.stop(now + 0.5);
+    lfo.stop(now + 0.5);
   }
 
   public playChirp(pitch = 1): void {

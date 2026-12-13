@@ -487,10 +487,11 @@ export class HideAndSeekScene implements Scene {
   private isSwipingTarget = false;
   private lastSwipeX = 0;
   private lastSwipeY = 0;
-  private peekWiggleTimer = 0;
 
   private foundAnimals: Set<AnimalKind> = new Set();
-  private shufflePair: ShufflePair | null = null;
+  private shuffleStepsRemaining = 0;
+  private shuffleStepDuration = 0.78;
+  private activeSwaps: ShufflePair[] = [];
   private decoys: DecoyEntity[] = [];
   private celebrateFriends: CelebrateFriend[] = [];
   private clouds: { x: number; y: number; scale: number; speed: number }[] = [];
@@ -566,8 +567,8 @@ export class HideAndSeekScene implements Scene {
     this.peekLevel = 0;
     this.swipeAccum = 0;
     this.isSwipingTarget = false;
-    this.peekWiggleTimer = 0;
-    this.shufflePair = null;
+    this.shuffleStepsRemaining = 0;
+    this.activeSwaps = [];
     this.spots = this.createSpots();
     this.targetSpotId = Math.floor(Math.random() * this.spots.length);
 
@@ -584,13 +585,37 @@ export class HideAndSeekScene implements Scene {
     return this.spots[this.targetSpotId] ?? this.spots[0];
   }
 
+  private startNextShuffleStep(): void {
+    const indices = this.spots.map((_, i) => i);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = indices[i];
+      indices[i] = indices[j];
+      indices[j] = tmp;
+    }
+
+    this.activeSwaps = [];
+    for (let i = 0; i + 1 < indices.length; i += 2) {
+      const a = this.spots[indices[i]];
+      const b = this.spots[indices[i + 1]];
+      this.activeSwaps.push({
+        aIdx: indices[i],
+        bIdx: indices[i + 1],
+        ax: a.x,
+        ay: a.y,
+        bx: b.x,
+        by: b.y
+      });
+    }
+    this.phaseTimer = 0;
+    audio.playFlip();
+  }
+
   private beginSearching(): void {
     this.phase = 'searching';
     this.phaseTimer = 0;
-    this.peekWiggleTimer = 1.4;
-    const target = this.getTargetSpot();
-    this.hint.setEnabled(true);
-    this.hint.setConfig({ mode: 'tap', x1: target.x, y1: target.y });
+    this.hint.setEnabled(false);
+    this.hint.setConfig(null);
   }
 
   private triggerFound(): void {
@@ -692,7 +717,7 @@ export class HideAndSeekScene implements Scene {
     }
 
     if (this.phase === 'hiding') {
-      const dur = this.roundIndex <= 1 ? 1.05 : 0.68;
+      const dur = this.roundIndex <= 1 ? 0.95 : 0.65;
       if (this.phaseTimer >= dur) {
         const target = this.getTargetSpot();
         target.shakeAnim = 0.8;
@@ -703,58 +728,52 @@ export class HideAndSeekScene implements Scene {
           maxSpeed: 180
         });
 
-        if (this.roundIndex >= 3) {
-          const candidates = this.spots.filter((s) => s.id !== this.targetSpotId);
-          const partner = candidates[Math.floor(Math.random() * candidates.length)];
-          this.shufflePair = {
-            aIdx: this.targetSpotId,
-            bIdx: partner.id,
-            ax: target.x,
-            ay: target.y,
-            bx: partner.x,
-            by: partner.y
-          };
-          this.phase = 'shuffling';
-          this.phaseTimer = 0;
+        const stepCounts = [2, 3, 4, 5, 6];
+        const stepDurations = [0.78, 0.68, 0.6, 0.54, 0.48];
+        this.shuffleStepsRemaining = stepCounts[this.roundIndex] ?? 6;
+        this.shuffleStepDuration = stepDurations[this.roundIndex] ?? 0.48;
+        this.phase = 'shuffling';
+        this.startNextShuffleStep();
+      }
+      return;
+    }
+
+    if (this.phase === 'shuffling' && this.activeSwaps.length > 0) {
+      const dur = this.shuffleStepDuration;
+      const t = Math.min(1, this.phaseTimer / dur);
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const arc = Math.sin(t * Math.PI) * 56;
+
+      for (let i = 0; i < this.activeSwaps.length; i++) {
+        const sp = this.activeSwaps[i];
+        const dir = i % 2 === 0 ? 1 : -1;
+        const spotA = this.spots[sp.aIdx];
+        const spotB = this.spots[sp.bIdx];
+        spotA.x = sp.ax + (sp.bx - sp.ax) * ease;
+        spotA.y = sp.ay + (sp.by - sp.ay) * ease - arc * dir;
+        spotB.x = sp.bx + (sp.ax - sp.bx) * ease;
+        spotB.y = sp.by + (sp.ay - sp.by) * ease + arc * dir;
+      }
+
+      if (t >= 1) {
+        for (const sp of this.activeSwaps) {
+          this.spots[sp.aIdx].x = sp.bx;
+          this.spots[sp.aIdx].y = sp.by;
+          this.spots[sp.bIdx].x = sp.ax;
+          this.spots[sp.bIdx].y = sp.ay;
+        }
+        this.shuffleStepsRemaining--;
+        if (this.shuffleStepsRemaining > 0) {
+          this.startNextShuffleStep();
         } else {
+          this.activeSwaps = [];
           this.beginSearching();
         }
       }
       return;
     }
 
-    if (this.phase === 'shuffling' && this.shufflePair) {
-      const dur = 0.9;
-      const t = Math.min(1, this.phaseTimer / dur);
-      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
-      const arc = Math.sin(t * Math.PI) * 58;
-      const sp = this.shufflePair;
-      const spotA = this.spots[sp.aIdx];
-      const spotB = this.spots[sp.bIdx];
-      spotA.x = sp.ax + (sp.bx - sp.ax) * ease;
-      spotA.y = sp.ay + (sp.by - sp.ay) * ease - arc;
-      spotB.x = sp.bx + (sp.ax - sp.bx) * ease;
-      spotB.y = sp.by + (sp.ay - sp.by) * ease + arc;
-
-      if (t >= 1) {
-        spotA.x = sp.bx;
-        spotA.y = sp.by;
-        spotB.x = sp.ax;
-        spotB.y = sp.ay;
-        this.shufflePair = null;
-        this.beginSearching();
-      }
-      return;
-    }
-
     if (this.phase === 'searching') {
-      this.peekWiggleTimer += dt;
-      if (this.peekWiggleTimer >= 2.3) {
-        this.peekWiggleTimer = 0;
-        const target = this.getTargetSpot();
-        target.wiggleAnim = 1;
-        audio.playChirp(0.85 + this.roundIndex * 0.06);
-      }
       return;
     }
 
@@ -830,7 +849,6 @@ export class HideAndSeekScene implements Scene {
             ['#66BB6A', '#FFD54F', '#FFF59D'],
             { shape: 'star', minSpeed: 70, maxSpeed: 210 }
           );
-          this.hint.setConfig({ mode: 'tap', x1: spot.x, y1: spot.y });
         } else {
           this.triggerFound();
         }
@@ -940,31 +958,6 @@ export class HideAndSeekScene implements Scene {
     ctx.fill();
   }
 
-  private drawPawPrints(ctx: CanvasRenderingContext2D): void {
-    if (this.phase !== 'searching' || this.roundIndex > 1) return;
-    const target = this.getTargetSpot();
-    const sx = 640;
-    const sy = 365;
-    const count = 4;
-
-    ctx.save();
-    ctx.fillStyle = 'rgba(72, 128, 42, 0.34)';
-    for (let i = 1; i <= count; i++) {
-      const t = i / (count + 1);
-      const px = sx + (target.x - sx) * t + (i % 2 === 0 ? -9 : 9);
-      const py = sy + (target.y - sy) * t + 26;
-      ctx.beginPath();
-      ctx.ellipse(px, py, 7, 5, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(px - 6, py - 7, 2.8, 0, Math.PI * 2);
-      ctx.arc(px, py - 9, 2.8, 0, Math.PI * 2);
-      ctx.arc(px + 6, py - 7, 2.8, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.restore();
-  }
-
   private drawSpotProp(ctx: CanvasRenderingContext2D, spot: HidingSpot): void {
     const isTarget = spot.id === this.targetSpotId;
     const wiggle =
@@ -986,16 +979,9 @@ export class HideAndSeekScene implements Scene {
     ctx.ellipse(0, 52, 82, 20, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Subtle ear/tuft hint when target wiggles, or full half-peek after step 1
+    // Half-peek ONLY after player found the right spot on step 1
     if (this.phase === 'searching' && isTarget && this.peekLevel === 1) {
       drawAnimal(ctx, this.currentAnimal(), 0, -64 + Math.sin(this.time * 8) * 3, 0.88);
-    } else if (this.phase === 'searching' && isTarget && spot.wiggleAnim > 0.1) {
-      const peekY = -56 - Math.sin(spot.wiggleAnim * Math.PI) * 14;
-      ctx.fillStyle = ANIMAL_COLORS[this.currentAnimal()];
-      ctx.beginPath();
-      ctx.arc(-15, peekY, 10, 0, Math.PI * 2);
-      ctx.arc(15, peekY, 10, 0, Math.PI * 2);
-      ctx.fill();
     }
 
     const spotSpriteMap: Record<SpotKind, SpriteKey> = {
@@ -1216,8 +1202,6 @@ export class HideAndSeekScene implements Scene {
       this.homeButton.render(ctx);
       return;
     }
-
-    this.drawPawPrints(ctx);
 
     for (const spot of this.spots) {
       this.drawSpotProp(ctx, spot);
