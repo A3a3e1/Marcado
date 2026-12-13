@@ -220,7 +220,7 @@ export function drawPancakeStack(
 
   if (bites > 0) {
     ctx.beginPath();
-    const leftClip = -210 + bites * 76;
+    const leftClip = -210 + bites * 40;
     ctx.moveTo(leftClip, -280);
     ctx.lineTo(220, -280);
     ctx.lineTo(220, 110);

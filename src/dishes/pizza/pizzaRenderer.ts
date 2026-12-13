@@ -46,7 +46,7 @@ export function drawPizza(
   if (bites) {
     for (let i = 0; i < 6; i++) {
       const b = bites[i] ?? 0;
-      if (b >= 2) continue;
+      if (b >= 3) continue;
       const startAngle = (i * Math.PI) / 3 - Math.PI / 2;
       const endAngle = startAngle + Math.PI / 3;
       ctx.save();
@@ -55,8 +55,8 @@ export function drawPizza(
         ctx.moveTo(0, 0);
         ctx.arc(0, 0, radius + 16, startAngle, endAngle);
       } else {
-        // Scalloped bite taken out of the inner tip of the slice
-        const biteR = radius * 0.44;
+        // Scalloped bite taken progressively from tip outward (b=1, b=2)
+        const biteR = b === 1 ? radius * 0.34 : radius * 0.64;
         const midA = (startAngle + endAngle) * 0.5;
         ctx.arc(0, 0, radius + 16, startAngle, endAngle);
         ctx.lineTo(Math.cos(endAngle) * biteR, Math.sin(endAngle) * biteR);

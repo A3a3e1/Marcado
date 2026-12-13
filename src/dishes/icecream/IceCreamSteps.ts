@@ -392,7 +392,8 @@ export class IceCreamEatStep implements DishStep {
   private ctx!: FlowContext;
 
   private eatenScoops = 0;
-  private coneBitten = false;
+  private topScoopBites = 0;
+  private coneBites = 0;
   private bounce = 0;
   private finished = false;
   private time = 0;
@@ -406,7 +407,8 @@ export class IceCreamEatStep implements DishStep {
   public enter(ctx: FlowContext): void {
     this.ctx = ctx;
     this.eatenScoops = 0;
-    this.coneBitten = false;
+    this.topScoopBites = 0;
+    this.coneBites = 0;
     this.bounce = 0;
     this.finished = false;
     this.time = 0;
@@ -434,7 +436,16 @@ export class IceCreamEatStep implements DishStep {
 
     if (!this.finished) {
       const scale = 1.08 + Math.sin(this.bounce * Math.PI * 3) * 0.06 * this.bounce;
-      drawFullIceCream(ctx, this.state, ICE_EAT_X, 415, scale, this.eatenScoops);
+      drawFullIceCream(
+        ctx,
+        this.state,
+        ICE_EAT_X,
+        415,
+        scale,
+        this.eatenScoops,
+        this.topScoopBites,
+        this.coneBites
+      );
     } else {
       drawEndDishButtons(ctx, this.time, drawIceCreamIcon, 'dish-icecream');
     }
@@ -459,7 +470,11 @@ export class IceCreamEatStep implements DishStep {
     this.bounce = 1;
     this.character.triggerEat();
     if (this.eatenScoops < this.state.scoops.length) {
-      this.eatenScoops++;
+      this.topScoopBites++;
+      if (this.topScoopBites >= 3) {
+        this.topScoopBites = 0;
+        this.eatenScoops++;
+      }
       audio.playSlurp();
       this.ctx.particles.burst(p.x, p.y, 10, ['#FF8FAB', '#FFF5CC', '#8CE0B8'], {
         shape: 'star',
@@ -468,21 +483,23 @@ export class IceCreamEatStep implements DishStep {
         minSize: 6,
         maxSize: 12
       });
-    } else if (!this.coneBitten) {
-      this.coneBitten = true;
+    } else {
+      this.coneBites++;
       audio.playCrunch();
-      this.ctx.particles.burst(ICE_EAT_X, 480, 12, ['#E6A964', '#FFFFFF'], {
+      this.ctx.particles.burst(ICE_EAT_X, 460 + this.coneBites * 18, 12, ['#E6A964', '#FFFFFF'], {
         shape: 'crumb',
         minSpeed: 80,
         maxSpeed: 220,
         minSize: 6,
         maxSize: 13
       });
-      this.finished = true;
-      this.character.celebrate();
-      this.ctx.hint.setConfig(null);
-      audio.playFanfare();
-      this.ctx.particles.confetti(640, 340, 64);
+      if (this.coneBites >= 3) {
+        this.finished = true;
+        this.character.celebrate();
+        this.ctx.hint.setConfig(null);
+        audio.playFanfare();
+        this.ctx.particles.confetti(640, 340, 64);
+      }
     }
   }
 

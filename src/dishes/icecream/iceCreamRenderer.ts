@@ -328,13 +328,24 @@ export function drawFullIceCream(
   cx: number,
   cy: number,
   scale = 1,
-  eatenScoops = 0
+  eatenScoops = 0,
+  topScoopBites = 0,
+  coneBites = 0
 ): void {
   ctx.save();
   ctx.translate(cx, cy);
   ctx.scale(scale, scale);
 
+  // Cone / cup with progressive bite clip from top down
+  ctx.save();
+  if (coneBites > 0) {
+    const clipTop = -30 + coneBites * 68;
+    ctx.beginPath();
+    ctx.rect(-140, clipTop, 280, 260);
+    ctx.clip();
+  }
   drawIceCreamContainer(ctx, state.coneType, 0, 75, 1);
+  ctx.restore();
 
   const visibleCount = Math.max(0, state.scoops.length - eatenScoops);
   let topScoopY = 42;
@@ -344,14 +355,15 @@ export function drawFullIceCream(
     const sy = 42 - i * 68;
     topScoopY = sy;
     const isTop = i === visibleCount - 1;
+    const biteShrink = isTop ? 1 - topScoopBites * 0.24 : 1;
     ctx.save();
-    ctx.translate(0, sy);
-    ctx.scale(1 + bounce, 1 - bounce * 0.7);
+    ctx.translate(0, sy + (isTop ? topScoopBites * 14 : 0));
+    ctx.scale((1 + bounce) * biteShrink, (1 - bounce * 0.7) * biteShrink);
     drawScoop(ctx, scoop.flavor, 0, 0, 68, isTop && state.hasSyrup);
     ctx.restore();
   }
 
-  if (visibleCount > 0) {
+  if (visibleCount > 0 && topScoopBites < 2) {
     for (const t of state.toppings) {
       const b = t.bounce > 0 ? 1 + Math.sin(t.bounce * Math.PI * 4) * 0.25 * t.bounce : 1;
       drawIceToppingItem(ctx, t.type, t.nx * 48, topScoopY - 22 + t.ny * 26, 0.95 * b);

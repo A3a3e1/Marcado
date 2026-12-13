@@ -5,6 +5,8 @@ import { createCakeScene } from './dishes/cake/CakeFlowScene';
 import { createIceCreamScene } from './dishes/icecream/IceCreamFlowScene';
 import { createPancakeScene } from './dishes/pancakes/PancakeFlowScene';
 import { PizzaFlowScene } from './dishes/pizza/PizzaFlowScene';
+import { createSaladScene } from './dishes/salad/SaladFlowScene';
+import { createSandwichScene } from './dishes/sandwich/SandwichFlowScene';
 import { audio } from './engine/audio';
 import {
   drawFullscreenButton,
@@ -19,6 +21,12 @@ import { ParticleSystem } from './engine/particles';
 import { Scene, SceneManager } from './engine/scene';
 import { preloadAllSprites } from './engine/sprites';
 import { Viewport } from './engine/viewport';
+import { BalloonPopScene } from './games/balloons/BalloonPopScene';
+import { CarWashScene } from './games/carwash/CarWashScene';
+import { HideAndSeekScene } from './games/hideandseek/HideAndSeekScene';
+import { MusicRoomScene } from './games/music/MusicRoomScene';
+import { PuzzleScene } from './games/puzzles/PuzzleScene';
+import { HubScene } from './scenes/HubScene';
 import { DishId, MenuScene } from './scenes/MenuScene';
 
 preloadAllSprites();
@@ -80,25 +88,68 @@ const rootInput: InputListener = {
 input.setListener(rootInput);
 input.setActivityCallback(() => hint.notifyActivity());
 
+let hubScene!: HubScene;
 let menuScene!: MenuScene;
-const goHome = (): void => {
+let carWashScene!: CarWashScene;
+let hideAndSeekScene!: HideAndSeekScene;
+let balloonPopScene!: BalloonPopScene;
+let puzzleScene!: PuzzleScene;
+let musicRoomScene!: MusicRoomScene;
+
+const goHub = (): void => {
+  scenes.switchTo(hubScene);
+};
+
+const goKitchenMenu = (): void => {
   scenes.switchTo(menuScene);
 };
 
 const dishScenes: Record<DishId, Scene> = {
-  pizza: new PizzaFlowScene(viewport, particles, hint, goHome),
-  burger: createBurgerScene(viewport, particles, hint, goHome),
-  cake: createCakeScene(viewport, particles, hint, goHome),
-  icecream: createIceCreamScene(viewport, particles, hint, goHome),
-  borscht: createBorschtScene(viewport, particles, hint, goHome),
-  pancakes: createPancakeScene(viewport, particles, hint, goHome)
+  pizza: new PizzaFlowScene(viewport, particles, hint, goKitchenMenu),
+  burger: createBurgerScene(viewport, particles, hint, goKitchenMenu),
+  cake: createCakeScene(viewport, particles, hint, goKitchenMenu),
+  icecream: createIceCreamScene(viewport, particles, hint, goKitchenMenu),
+  borscht: createBorschtScene(viewport, particles, hint, goKitchenMenu),
+  pancakes: createPancakeScene(viewport, particles, hint, goKitchenMenu),
+  sandwich: createSandwichScene(viewport, particles, hint, goKitchenMenu),
+  salad: createSaladScene(viewport, particles, hint, goKitchenMenu)
 };
 
-menuScene = new MenuScene(viewport, particles, hint, (dishId) => {
-  scenes.switchTo(dishScenes[dishId]);
+menuScene = new MenuScene(
+  viewport,
+  particles,
+  hint,
+  (dishId) => {
+    audio.nextTrack();
+    scenes.switchTo(dishScenes[dishId]);
+  },
+  goHub
+);
+
+carWashScene = new CarWashScene(viewport, particles, hint, goHub);
+hideAndSeekScene = new HideAndSeekScene(viewport, particles, hint, goHub);
+balloonPopScene = new BalloonPopScene(viewport, particles, hint, goHub);
+puzzleScene = new PuzzleScene(viewport, particles, hint, goHub);
+musicRoomScene = new MusicRoomScene(viewport, particles, hint, goHub);
+
+hubScene = new HubScene(viewport, particles, hint, (gameId) => {
+  audio.nextTrack();
+  if (gameId === 'kitchen') {
+    scenes.switchTo(menuScene);
+  } else if (gameId === 'carwash') {
+    scenes.switchTo(carWashScene);
+  } else if (gameId === 'hideandseek') {
+    scenes.switchTo(hideAndSeekScene);
+  } else if (gameId === 'balloons') {
+    scenes.switchTo(balloonPopScene);
+  } else if (gameId === 'puzzles') {
+    scenes.switchTo(puzzleScene);
+  } else {
+    scenes.switchTo(musicRoomScene);
+  }
 });
 
-scenes.switchTo(menuScene, true);
+scenes.switchTo(hubScene, true);
 
 const handleResize = (): void => {
   viewport.resize();

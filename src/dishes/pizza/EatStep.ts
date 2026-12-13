@@ -136,7 +136,8 @@ export class EatStep implements PizzaStep {
     audio.playCrunch();
 
     const midAngle = (sliceIdx * Math.PI) / 3 - Math.PI / 2 + Math.PI / 6;
-    const distFactor = this.slicesBites[sliceIdx] === 1 ? 0.36 : 0.68;
+    const biteCount = this.slicesBites[sliceIdx];
+    const distFactor = biteCount === 1 ? 0.25 : biteCount === 2 ? 0.52 : 0.78;
     const biteX = PIZZA_X + Math.cos(midAngle) * (PIZZA_RADIUS * distFactor);
     const biteY = PIZZA_Y + Math.sin(midAngle) * (PIZZA_RADIUS * distFactor);
 
@@ -157,7 +158,7 @@ export class EatStep implements PizzaStep {
       life: 0.9
     });
 
-    if (this.slicesBites.every((b) => b >= 2)) {
+    if (this.slicesBites.every((b) => b >= 3)) {
       this.finished = true;
       this.character.celebrate();
       this.ctx.hint.setConfig(null);
@@ -173,13 +174,13 @@ export class EatStep implements PizzaStep {
     let angle = Math.atan2(dy, dx) + Math.PI / 2;
     if (angle < 0) angle += Math.PI * 2;
     const preferred = Math.floor(angle / (Math.PI / 3)) % 6;
-    if (this.slicesBites[preferred] < 2) return preferred;
+    if (this.slicesBites[preferred] < 3) return preferred;
 
     for (let offset = 1; offset <= 3; offset++) {
       const cw = (preferred + offset) % 6;
-      if (this.slicesBites[cw] < 2) return cw;
+      if (this.slicesBites[cw] < 3) return cw;
       const ccw = (preferred - offset + 6) % 6;
-      if (this.slicesBites[ccw] < 2) return ccw;
+      if (this.slicesBites[ccw] < 3) return ccw;
     }
     return -1;
   }

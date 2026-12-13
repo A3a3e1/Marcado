@@ -492,7 +492,7 @@ export class BorschtEatStep implements DishStep {
       life: 0.85
     });
 
-    if (this.spoonfulsEaten >= 6) {
+    if (this.spoonfulsEaten >= 12) {
       this.finished = true;
       this.character.celebrate();
       this.ctx.hint.setConfig(null);

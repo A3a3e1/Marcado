@@ -350,7 +350,7 @@ export function drawBorschtBowl(
   scale: number,
   spoonfulsEaten: number
 ): void {
-  const fillRatio = Math.max(0.1, 1 - spoonfulsEaten / 6);
+  const fillRatio = Math.max(0.1, 1 - spoonfulsEaten / 12);
 
   ctx.save();
   ctx.translate(cx, cy);
@@ -393,7 +393,7 @@ export function drawBorschtBowl(
   ctx.fill();
 
   // Ruby borscht surface (shrinks slightly as eaten)
-  if (spoonfulsEaten < 6) {
+  if (spoonfulsEaten < 12) {
     const rx = 182 * (0.55 + 0.45 * fillRatio);
     const ry = 56 * (0.55 + 0.45 * fillRatio);
     const soupY = (1 - fillRatio) * 18;

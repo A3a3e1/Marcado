@@ -502,7 +502,7 @@ export class PancakeEatStep implements DishStep {
       life: 0.9
     });
 
-    if (this.bitesTaken >= 5) {
+    if (this.bitesTaken >= 10) {
       this.finished = true;
       this.character.celebrate();
       this.ctx.hint.setConfig(null);

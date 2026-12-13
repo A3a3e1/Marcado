@@ -259,10 +259,10 @@ export function drawCake(
   ctx.fill();
   ctx.stroke();
 
-  // Bite clipping for EatStep
+  // Bite clipping for EatStep (bites 0..9)
   if (bites > 0) {
     ctx.beginPath();
-    const leftClip = -240 + bites * 84;
+    const leftClip = -240 + bites * 44;
     ctx.moveTo(leftClip, -280);
     ctx.lineTo(250, -280);
     ctx.lineTo(250, 120);

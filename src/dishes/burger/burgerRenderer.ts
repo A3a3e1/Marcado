@@ -338,10 +338,10 @@ export function drawBurgerStack(
   ctx.translate(cx, cy);
   ctx.scale(scale, scale);
 
-  // Scalloped bite clipping for EatStep (bites 0..4)
+  // Scalloped bite clipping for EatStep (bites 0..9)
   if (bites > 0) {
     ctx.beginPath();
-    const leftClip = -200 + bites * 62;
+    const leftClip = -200 + bites * 36;
     ctx.moveTo(leftClip, -360);
     ctx.lineTo(220, -360);
     ctx.lineTo(220, 120);
