@@ -5,7 +5,7 @@ import { IdleHint } from '../engine/hint';
 import { PointerState } from '../engine/input';
 import { ParticleSystem } from '../engine/particles';
 import { Scene } from '../engine/scene';
-import { getSprite } from '../engine/sprites';
+import { getSprite, SpriteKey } from '../engine/sprites';
 import { Viewport } from '../engine/viewport';
 import { drawBalloonIcon } from '../games/balloons/BalloonPopScene';
 import { drawVehicle } from '../games/carwash/carWashRenderer';
@@ -210,14 +210,26 @@ function drawHubCard(ctx: CanvasRenderingContext2D, card: GameCard, time: number
       ctx.fill();
       ctx.stroke();
     }
-  } else if (card.id === 'hideandseek') {
-    drawHideSeekIcon(ctx, 0, -22, 66);
-  } else if (card.id === 'balloons') {
-    drawBalloonIcon(ctx, 0, -22, 66);
-  } else if (card.id === 'puzzles') {
-    drawPuzzleIcon(ctx, 0, -22, 66);
   } else {
-    drawMusicIcon(ctx, 0, -22, 66);
+    const hubSpriteMap: Partial<Record<MiniGameId, SpriteKey>> = {
+      hideandseek: 'hub-hideandseek',
+      balloons: 'hub-balloons',
+      puzzles: 'hub-puzzles',
+      music: 'hub-music'
+    };
+    const hubKey = hubSpriteMap[card.id];
+    const hubSprite = hubKey ? getSprite(hubKey) : null;
+    if (hubSprite) {
+      ctx.drawImage(hubSprite, -70, -90, 140, 140);
+    } else if (card.id === 'hideandseek') {
+      drawHideSeekIcon(ctx, 0, -22, 66);
+    } else if (card.id === 'balloons') {
+      drawBalloonIcon(ctx, 0, -22, 66);
+    } else if (card.id === 'puzzles') {
+      drawPuzzleIcon(ctx, 0, -22, 66);
+    } else {
+      drawMusicIcon(ctx, 0, -22, 66);
+    }
   }
 
   // Friendly green Play pill at bottom of card

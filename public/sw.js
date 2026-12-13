@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marcade-kitchen-v9';
+const CACHE_NAME = 'marcade-kitchen-v10';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -20,6 +20,21 @@ const CORE_ASSETS = [
   './sprites/car-tractor.png',
   './sprites/car-police.png',
   './sprites/car-dumptruck.png',
+  './sprites/hide-bg.png',
+  './sprites/hide-bunny.png',
+  './sprites/hide-cat.png',
+  './sprites/hide-duck.png',
+  './sprites/hide-frog.png',
+  './sprites/spot-bush.png',
+  './sprites/spot-tree.png',
+  './sprites/spot-gift.png',
+  './sprites/spot-hay.png',
+  './sprites/spot-tent.png',
+  './sprites/spot-flowers.png',
+  './sprites/hub-hideandseek.png',
+  './sprites/hub-balloons.png',
+  './sprites/hub-puzzles.png',
+  './sprites/hub-music.png',
   './sprites/teddy-chef.png',
   './sprites/ing-pepperoni.png',
   './sprites/ing-tomato.png',

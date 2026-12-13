@@ -13,6 +13,21 @@ export type SpriteKey =
   | 'car-tractor'
   | 'car-police'
   | 'car-dumptruck'
+  | 'hide-bg'
+  | 'hide-bunny'
+  | 'hide-cat'
+  | 'hide-duck'
+  | 'hide-frog'
+  | 'spot-bush'
+  | 'spot-tree'
+  | 'spot-gift'
+  | 'spot-hay'
+  | 'spot-tent'
+  | 'spot-flowers'
+  | 'hub-hideandseek'
+  | 'hub-balloons'
+  | 'hub-puzzles'
+  | 'hub-music'
   | 'teddy-chef'
   | 'ing-pepperoni'
   | 'ing-tomato'
@@ -56,6 +71,21 @@ const SPRITE_PATHS: Record<SpriteKey, string> = {
   'car-tractor': './sprites/car-tractor.png',
   'car-police': './sprites/car-police.png',
   'car-dumptruck': './sprites/car-dumptruck.png',
+  'hide-bg': './sprites/hide-bg.png',
+  'hide-bunny': './sprites/hide-bunny.png',
+  'hide-cat': './sprites/hide-cat.png',
+  'hide-duck': './sprites/hide-duck.png',
+  'hide-frog': './sprites/hide-frog.png',
+  'spot-bush': './sprites/spot-bush.png',
+  'spot-tree': './sprites/spot-tree.png',
+  'spot-gift': './sprites/spot-gift.png',
+  'spot-hay': './sprites/spot-hay.png',
+  'spot-tent': './sprites/spot-tent.png',
+  'spot-flowers': './sprites/spot-flowers.png',
+  'hub-hideandseek': './sprites/hub-hideandseek.png',
+  'hub-balloons': './sprites/hub-balloons.png',
+  'hub-puzzles': './sprites/hub-puzzles.png',
+  'hub-music': './sprites/hub-music.png',
   'teddy-chef': './sprites/teddy-chef.png',
   'ing-pepperoni': './sprites/ing-pepperoni.png',
   'ing-tomato': './sprites/ing-tomato.png',

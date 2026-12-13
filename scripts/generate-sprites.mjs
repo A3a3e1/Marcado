@@ -55,13 +55,46 @@ const PROMPTS = {
   'ing-butter':
     'One square 1:1 2D game ingredient sprite on a solid pure white (#FFFFFF) background: a cute glossy golden-yellow pat/cube of creamy butter with smooth rounded corners, warm realistic painted storybook children game art style, centered with generous white margin, NO shadow, NO text.',
   'ing-syrup':
-    'One square 1:1 2D game ingredient sprite on a solid pure white (#FFFFFF) background: a cute rounded golden honey or maple syrup glass jar/bottle with amber glowing liquid and wooden/cream cap (NO words or letters), warm realistic painted storybook children game art style, centered with generous white margin, NO shadow, NO text.'
+    'One square 1:1 2D game ingredient sprite on a solid pure white (#FFFFFF) background: a cute rounded golden honey or maple syrup glass jar/bottle with amber glowing liquid and wooden/cream cap (NO words or letters), warm realistic painted storybook children game art style, centered with generous white margin, NO shadow, NO text.',
+  'hide-bg':
+    'Widescreen 16:9 landscape 2D storybook children game background illustration of a sunny open green meadow with soft rolling grassy hills, bright warm pastel blue sky, fluffy white clouds, glowing golden sun, and tiny distant wildflowers along the far horizon. Wide open grassy meadow in center and foreground. Warm cozy realistic painted storybook style. IMPORTANT: NO animals, NO large bushes or trees in foreground, NO characters, NO text.',
+  'hide-bunny':
+    'One square 1:1 2D game character portrait sprite on a solid pure white (#FFFFFF) background: an adorable cute fluffy pastel cream-white baby bunny character sitting happily facing front, rosy cheeks, long soft pink-lined ears, warm realistic painted storybook children game art style, centered with generous white margin, NO ground shadow, NO text.',
+  'hide-cat':
+    'One square 1:1 2D game character portrait sprite on a solid pure white (#FFFFFF) background: an adorable cute fluffy orange tabby kitten sitting happily facing front, big bright expressive eyes, tiny pink nose, soft stripes, warm realistic painted storybook children game art style, centered with generous white margin, NO ground shadow, NO text.',
+  'hide-duck':
+    'One square 1:1 2D game character portrait sprite on a solid pure white (#FFFFFF) background: an adorable cute plump sunny-yellow baby duckling sitting happily facing front, big friendly eyes, cute orange beak and tiny tuft, warm realistic painted storybook children game art style, centered with generous white margin, NO ground shadow, NO text.',
+  'hide-frog':
+    'One square 1:1 2D game character portrait sprite on a solid pure white (#FFFFFF) background: an adorable cute cheerful bright-green friendly frog sitting happily facing front, big smiling eyes, rosy cheeks, warm realistic painted storybook children game art style, centered with generous white margin, NO ground shadow, NO text.',
+  'spot-bush':
+    'One square 1:1 2D game prop sprite on a solid pure white (#FFFFFF) background: a cute lush rounded bright green leafy meadow bush with tiny pink and yellow blossoms, warm realistic painted storybook children game art style, centered with generous white margin, NO ground shadow, NO animals, NO text.',
+  'spot-tree':
+    'One square 1:1 2D game prop sprite on a solid pure white (#FFFFFF) background: a cute chunky cozy storybook oak tree stump and leafy green canopy with a dark round hollow opening in the trunk, warm realistic painted storybook children game art style, centered with generous white margin, NO ground shadow, NO animals, NO text.',
+  'spot-gift':
+    'One square 1:1 2D game prop sprite on a solid pure white (#FFFFFF) background: a cute chunky bright coral-pink wrapped birthday gift box with glossy golden ribbon and big bow on top, warm realistic painted storybook children game art style, centered with generous white margin, NO ground shadow, NO text.',
+  'spot-hay':
+    'One square 1:1 2D game prop sprite on a solid pure white (#FFFFFF) background: a cute cozy golden-yellow rounded farm haystack mound with warm straw texture, warm realistic painted storybook children game art style, centered with generous white margin, NO ground shadow, NO animals, NO text.',
+  'spot-tent':
+    'One square 1:1 2D game prop sprite on a solid pure white (#FFFFFF) background: a cute colorful children play teepee/tent in pastel sky-blue and sunny-yellow stripes with an open dark doorway flap, warm realistic painted storybook children game art style, centered with generous white margin, NO ground shadow, NO animals, NO text.',
+  'spot-flowers':
+    'One square 1:1 2D game prop sprite on a solid pure white (#FFFFFF) background: a cute lush patch of tall colorful garden flowers (pink, purple, orange blossoms on vibrant green leaves), warm realistic painted storybook children game art style, centered with generous white margin, NO ground shadow, NO animals, NO text.',
+  'hub-hideandseek':
+    'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: a cute cheerful green leafy bush with adorable white bunny ears peeking playfully over the top and sparkling pastel flowers, warm realistic painted storybook children game art style, centered with generous white margin, NO outer shadow, NO text.',
+  'hub-balloons':
+    'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: a cheerful bunch of three glossy bright balloons (coral red, sky blue, sunny yellow with a golden star) tied with curly ribbons, warm realistic painted storybook children game art style, centered with generous white margin, NO outer shadow, NO text.',
+  'hub-puzzles':
+    'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: a cute colorful toy wooden puzzle showing interlocking bright chunky red, blue, yellow, and green puzzle pieces, warm realistic painted storybook children game art style, centered with generous white margin, NO outer shadow, NO text.',
+  'hub-music':
+    'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: a cute colorful rainbow wooden toy xylophone with two wooden mallets and floating golden music sparkles, warm realistic painted storybook children game art style, centered with generous white margin, NO outer shadow, NO text.'
 };
 
 async function generateOne(apiKey, name, prompt, outDir) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent?key=${encodeURIComponent(apiKey)}`;
-  const aspectRatio =
-    name === 'carwash-bg' ? '16:9' : name.startsWith('car-') ? '4:3' : '1:1';
+  const aspectRatio = name.endsWith('-bg')
+    ? '16:9'
+    : name.startsWith('car-')
+      ? '4:3'
+      : '1:1';
   const body = {
     contents: [{ parts: [{ text: prompt }] }],
     generationConfig: {

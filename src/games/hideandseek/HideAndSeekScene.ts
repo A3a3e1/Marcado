@@ -10,7 +10,7 @@ import { IdleHint } from '../../engine/hint';
 import { PointerState } from '../../engine/input';
 import { ParticleSystem } from '../../engine/particles';
 import { Scene } from '../../engine/scene';
-import { getSprite } from '../../engine/sprites';
+import { getSprite, SpriteKey } from '../../engine/sprites';
 import { VIRTUAL_HEIGHT, VIRTUAL_WIDTH, Viewport } from '../../engine/viewport';
 
 export type AnimalKind = 'teddy' | 'bunny' | 'cat' | 'duck' | 'frog';
@@ -89,6 +89,21 @@ export function drawAnimal(
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
+
+  if (kind !== 'teddy') {
+    const animalSpriteMap: Record<Exclude<AnimalKind, 'teddy'>, SpriteKey> = {
+      bunny: 'hide-bunny',
+      cat: 'hide-cat',
+      duck: 'hide-duck',
+      frog: 'hide-frog'
+    };
+    const animalSprite = getSprite(animalSpriteMap[kind]);
+    if (animalSprite) {
+      ctx.drawImage(animalSprite, -52, -52, 104, 104);
+      ctx.restore();
+      return;
+    }
+  }
 
   if (kind === 'teddy') {
     const sprite = getSprite('teddy-chef');
@@ -864,6 +879,19 @@ export class HideAndSeekScene implements Scene {
 
   private drawBackdrop(ctx: CanvasRenderingContext2D): void {
     const bounds = this.viewport.getVisibleWorldBounds();
+    const bgSprite = getSprite('hide-bg');
+    if (bgSprite) {
+      const bw = bounds.right - bounds.left;
+      const bh = bounds.bottom - bounds.top;
+      const scale = Math.max(bw / bgSprite.naturalWidth, bh / bgSprite.naturalHeight);
+      const dw = bgSprite.naturalWidth * scale;
+      const dh = bgSprite.naturalHeight * scale;
+      const dx = bounds.left + (bw - dw) * 0.5;
+      const dy = bounds.top + (bh - dh) * 0.5;
+      ctx.drawImage(bgSprite, dx, dy, dw, dh);
+      return;
+    }
+
     const sky = ctx.createLinearGradient(0, bounds.top, 0, VIRTUAL_HEIGHT);
     sky.addColorStop(0, '#78CCFF');
     sky.addColorStop(0.55, '#DDF4FF');
@@ -968,6 +996,21 @@ export class HideAndSeekScene implements Scene {
       ctx.arc(-15, peekY, 10, 0, Math.PI * 2);
       ctx.arc(15, peekY, 10, 0, Math.PI * 2);
       ctx.fill();
+    }
+
+    const spotSpriteMap: Record<SpotKind, SpriteKey> = {
+      bush: 'spot-bush',
+      tree: 'spot-tree',
+      gift: 'spot-gift',
+      hay: 'spot-hay',
+      tent: 'spot-tent',
+      flowers: 'spot-flowers'
+    };
+    const spotSprite = getSprite(spotSpriteMap[spot.kind]);
+    if (spotSprite) {
+      ctx.drawImage(spotSprite, -84, -92, 168, 168);
+      ctx.restore();
+      return;
     }
 
     if (spot.kind === 'bush') {
