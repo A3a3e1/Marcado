@@ -4,6 +4,7 @@ import { IdleHint } from '../../engine/hint';
 import { PointerState } from '../../engine/input';
 import { ParticleSystem } from '../../engine/particles';
 import { Scene } from '../../engine/scene';
+import { getSprite, SpriteKey } from '../../engine/sprites';
 import { VIRTUAL_HEIGHT, VIRTUAL_WIDTH, Viewport } from '../../engine/viewport';
 
 interface XyloBar {
@@ -270,6 +271,19 @@ export class MusicRoomScene implements Scene {
 
   private drawBackdrop(ctx: CanvasRenderingContext2D): void {
     const bounds = this.viewport.getVisibleWorldBounds();
+    const bgSprite = getSprite('music-bg');
+    if (bgSprite) {
+      const bw = bounds.right - bounds.left;
+      const bh = bounds.bottom - bounds.top;
+      const scale = Math.max(bw / bgSprite.naturalWidth, bh / bgSprite.naturalHeight);
+      const dw = bgSprite.naturalWidth * scale;
+      const dh = bgSprite.naturalHeight * scale;
+      const dx = bounds.left + (bw - dw) * 0.5;
+      const dy = bounds.top + (bh - dh) * 0.5;
+      ctx.drawImage(bgSprite, dx, dy, dw, dh);
+      return;
+    }
+
     const bg = ctx.createLinearGradient(0, bounds.top, 0, VIRTUAL_HEIGHT);
     bg.addColorStop(0, '#4F3B78');
     bg.addColorStop(0.55, '#6C529E');
@@ -304,11 +318,28 @@ export class MusicRoomScene implements Scene {
   }
 
   private drawDrums(ctx: CanvasRenderingContext2D): void {
+    const drumSprites: Record<DrumPad['kind'], SpriteKey> = {
+      bongo: 'drum-bongo',
+      kick: 'drum-kick',
+      cymbal: 'drum-cymbal'
+    };
+
     for (const d of this.drums) {
       const s = 1 + Math.sin(d.bounce * Math.PI) * 0.14;
       ctx.save();
       ctx.translate(d.x, d.y);
       ctx.scale(s, s);
+
+      const sprite = getSprite(drumSprites[d.kind]);
+      if (sprite) {
+        if (d.kind === 'cymbal') {
+          ctx.rotate(Math.sin(d.bounce * Math.PI * 3) * 0.09);
+        }
+        const drawSize = d.kind === 'bongo' ? d.r * 2.55 : d.r * 2.24;
+        ctx.drawImage(sprite, -drawSize * 0.5, -drawSize * 0.5, drawSize, drawSize);
+        ctx.restore();
+        continue;
+      }
 
       if (d.kind === 'cymbal') {
         const tilt = Math.sin(d.bounce * Math.PI * 3) * 0.09;

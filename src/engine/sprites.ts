@@ -28,6 +28,14 @@ export type SpriteKey =
   | 'hub-balloons'
   | 'hub-puzzles'
   | 'hub-music'
+  | 'puzzle-rocket'
+  | 'puzzle-train'
+  | 'puzzle-house'
+  | 'puzzle-boat'
+  | 'music-bg'
+  | 'drum-bongo'
+  | 'drum-kick'
+  | 'drum-cymbal'
   | 'teddy-chef'
   | 'ing-pepperoni'
   | 'ing-tomato'
@@ -86,6 +94,14 @@ const SPRITE_PATHS: Record<SpriteKey, string> = {
   'hub-balloons': './sprites/hub-balloons.png',
   'hub-puzzles': './sprites/hub-puzzles.png',
   'hub-music': './sprites/hub-music.png',
+  'puzzle-rocket': './sprites/puzzle-rocket.png',
+  'puzzle-train': './sprites/puzzle-train.png',
+  'puzzle-house': './sprites/puzzle-house.png',
+  'puzzle-boat': './sprites/puzzle-boat.png',
+  'music-bg': './sprites/music-bg.png',
+  'drum-bongo': './sprites/drum-bongo.png',
+  'drum-kick': './sprites/drum-kick.png',
+  'drum-cymbal': './sprites/drum-cymbal.png',
   'teddy-chef': './sprites/teddy-chef.png',
   'ing-pepperoni': './sprites/ing-pepperoni.png',
   'ing-tomato': './sprites/ing-tomato.png',

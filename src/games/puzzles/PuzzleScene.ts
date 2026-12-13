@@ -10,9 +10,28 @@ import { IdleHint } from '../../engine/hint';
 import { PointerState } from '../../engine/input';
 import { ParticleSystem } from '../../engine/particles';
 import { Scene } from '../../engine/scene';
+import { getSprite, SpriteKey } from '../../engine/sprites';
 import { VIRTUAL_WIDTH, Viewport } from '../../engine/viewport';
 
 type PuzzleId = 'rocket' | 'train' | 'house' | 'boat';
+
+interface PuzzleSlice {
+  sx: number;
+  sy: number;
+  sw: number;
+  sh: number;
+}
+
+const BOARD_LEFT = 691;
+const BOARD_TOP = 173;
+const BOARD_SIZE = 348;
+
+const PUZZLE_SPRITES: Record<PuzzleId, SpriteKey> = {
+  rocket: 'puzzle-rocket',
+  train: 'puzzle-train',
+  house: 'puzzle-house',
+  boat: 'puzzle-boat'
+};
 
 interface PuzzlePiece {
   id: string;
@@ -28,6 +47,7 @@ interface PuzzlePiece {
   flyStartX: number;
   flyStartY: number;
   snapBounce: number;
+  slice: PuzzleSlice;
   drawShape: (ctx: CanvasRenderingContext2D, ghost: boolean, animTime: number) => void;
 }
 
@@ -91,8 +111,8 @@ function buildRocketPuzzle(): PuzzleDefinition {
     pieces: [
       {
         id: 'fins',
-        targetX: 865,
-        targetY: 455,
+        targetX: BOARD_LEFT + 0.5 * BOARD_SIZE,
+        targetY: BOARD_TOP + (0.68 + 0.16) * BOARD_SIZE,
         trayX: 255,
         trayY: 475,
         x: 255,
@@ -103,6 +123,7 @@ function buildRocketPuzzle(): PuzzleDefinition {
         flyStartX: 0,
         flyStartY: 0,
         snapBounce: 0,
+        slice: { sx: 0, sy: 0.68, sw: 1, sh: 0.32 },
         drawShape: (ctx, ghost) => {
           ctx.fillStyle = ghost ? '#DDE4EE' : '#FF5C5C';
           ctx.strokeStyle = ghost ? '#B4C1D4' : '#B92B27';
@@ -123,8 +144,8 @@ function buildRocketPuzzle(): PuzzleDefinition {
       },
       {
         id: 'body',
-        targetX: 865,
-        targetY: 345,
+        targetX: BOARD_LEFT + 0.5 * BOARD_SIZE,
+        targetY: BOARD_TOP + (0.34 + 0.17) * BOARD_SIZE,
         trayX: 255,
         trayY: 325,
         x: 255,
@@ -135,6 +156,7 @@ function buildRocketPuzzle(): PuzzleDefinition {
         flyStartX: 0,
         flyStartY: 0,
         snapBounce: 0,
+        slice: { sx: 0, sy: 0.34, sw: 1, sh: 0.34 },
         drawShape: (ctx, ghost) => {
           ctx.fillStyle = ghost ? '#DDE4EE' : '#FFFDF8';
           ctx.strokeStyle = ghost ? '#B4C1D4' : '#CFD8DC';
@@ -155,8 +177,8 @@ function buildRocketPuzzle(): PuzzleDefinition {
       },
       {
         id: 'nose',
-        targetX: 865,
-        targetY: 222,
+        targetX: BOARD_LEFT + 0.5 * BOARD_SIZE,
+        targetY: BOARD_TOP + 0.17 * BOARD_SIZE,
         trayX: 255,
         trayY: 185,
         x: 255,
@@ -167,6 +189,7 @@ function buildRocketPuzzle(): PuzzleDefinition {
         flyStartX: 0,
         flyStartY: 0,
         snapBounce: 0,
+        slice: { sx: 0, sy: 0, sw: 1, sh: 0.34 },
         drawShape: (ctx, ghost) => {
           ctx.fillStyle = ghost ? '#DDE4EE' : '#FF5C5C';
           ctx.strokeStyle = ghost ? '#B4C1D4' : '#B92B27';
@@ -194,8 +217,8 @@ function buildTrainPuzzle(): PuzzleDefinition {
     pieces: [
       {
         id: 'boiler',
-        targetX: 785,
-        targetY: 350,
+        targetX: BOARD_LEFT + 0.25 * BOARD_SIZE,
+        targetY: BOARD_TOP + 0.25 * BOARD_SIZE,
         trayX: 190,
         trayY: 215,
         x: 190,
@@ -206,6 +229,7 @@ function buildTrainPuzzle(): PuzzleDefinition {
         flyStartX: 0,
         flyStartY: 0,
         snapBounce: 0,
+        slice: { sx: 0, sy: 0, sw: 0.5, sh: 0.5 },
         drawShape: (ctx, ghost) => {
           ctx.fillStyle = ghost ? '#DDE4EE' : '#42A5F5';
           ctx.strokeStyle = ghost ? '#B4C1D4' : '#1E75BA';
@@ -224,8 +248,8 @@ function buildTrainPuzzle(): PuzzleDefinition {
       },
       {
         id: 'cab',
-        targetX: 955,
-        targetY: 318,
+        targetX: BOARD_LEFT + 0.75 * BOARD_SIZE,
+        targetY: BOARD_TOP + 0.25 * BOARD_SIZE,
         trayX: 350,
         trayY: 215,
         x: 350,
@@ -236,6 +260,7 @@ function buildTrainPuzzle(): PuzzleDefinition {
         flyStartX: 0,
         flyStartY: 0,
         snapBounce: 0,
+        slice: { sx: 0.5, sy: 0, sw: 0.5, sh: 0.5 },
         drawShape: (ctx, ghost) => {
           ctx.fillStyle = ghost ? '#DDE4EE' : '#FF5C5C';
           ctx.strokeStyle = ghost ? '#B4C1D4' : '#B92B27';
@@ -259,8 +284,8 @@ function buildTrainPuzzle(): PuzzleDefinition {
       },
       {
         id: 'wheels-front',
-        targetX: 770,
-        targetY: 446,
+        targetX: BOARD_LEFT + 0.25 * BOARD_SIZE,
+        targetY: BOARD_TOP + 0.75 * BOARD_SIZE,
         trayX: 190,
         trayY: 430,
         x: 190,
@@ -271,6 +296,7 @@ function buildTrainPuzzle(): PuzzleDefinition {
         flyStartX: 0,
         flyStartY: 0,
         snapBounce: 0,
+        slice: { sx: 0, sy: 0.5, sw: 0.5, sh: 0.5 },
         drawShape: (ctx, ghost) => {
           for (const wx of [-42, 42]) {
             ctx.fillStyle = ghost ? '#DDE4EE' : '#37474F';
@@ -289,8 +315,8 @@ function buildTrainPuzzle(): PuzzleDefinition {
       },
       {
         id: 'wheel-big',
-        targetX: 955,
-        targetY: 440,
+        targetX: BOARD_LEFT + 0.75 * BOARD_SIZE,
+        targetY: BOARD_TOP + 0.75 * BOARD_SIZE,
         trayX: 350,
         trayY: 430,
         x: 350,
@@ -301,6 +327,7 @@ function buildTrainPuzzle(): PuzzleDefinition {
         flyStartX: 0,
         flyStartY: 0,
         snapBounce: 0,
+        slice: { sx: 0.5, sy: 0.5, sw: 0.5, sh: 0.5 },
         drawShape: (ctx, ghost) => {
           ctx.fillStyle = ghost ? '#DDE4EE' : '#37474F';
           ctx.strokeStyle = ghost ? '#B4C1D4' : '#263238';
@@ -328,8 +355,8 @@ function buildHousePuzzle(): PuzzleDefinition {
     pieces: [
       {
         id: 'wall',
-        targetX: 865,
-        targetY: 398,
+        targetX: BOARD_LEFT + 0.5 * BOARD_SIZE,
+        targetY: BOARD_TOP + (0.42 + 0.15) * BOARD_SIZE,
         trayX: 255,
         trayY: 345,
         x: 255,
@@ -340,6 +367,7 @@ function buildHousePuzzle(): PuzzleDefinition {
         flyStartX: 0,
         flyStartY: 0,
         snapBounce: 0,
+        slice: { sx: 0, sy: 0.42, sw: 1, sh: 0.3 },
         drawShape: (ctx, ghost) => {
           ctx.fillStyle = ghost ? '#DDE4EE' : '#FFE082';
           ctx.strokeStyle = ghost ? '#B4C1D4' : '#D99B16';
@@ -358,8 +386,8 @@ function buildHousePuzzle(): PuzzleDefinition {
       },
       {
         id: 'roof',
-        targetX: 865,
-        targetY: 255,
+        targetX: BOARD_LEFT + 0.5 * BOARD_SIZE,
+        targetY: BOARD_TOP + 0.21 * BOARD_SIZE,
         trayX: 255,
         trayY: 190,
         x: 255,
@@ -370,6 +398,7 @@ function buildHousePuzzle(): PuzzleDefinition {
         flyStartX: 0,
         flyStartY: 0,
         snapBounce: 0,
+        slice: { sx: 0, sy: 0, sw: 1, sh: 0.42 },
         drawShape: (ctx, ghost) => {
           // Chimney
           ctx.fillStyle = ghost ? '#CBD5E3' : '#8D6E63';
@@ -393,8 +422,8 @@ function buildHousePuzzle(): PuzzleDefinition {
       },
       {
         id: 'door',
-        targetX: 912,
-        targetY: 422,
+        targetX: BOARD_LEFT + 0.5 * BOARD_SIZE,
+        targetY: BOARD_TOP + (0.72 + 0.14) * BOARD_SIZE,
         trayX: 255,
         trayY: 485,
         x: 255,
@@ -405,6 +434,7 @@ function buildHousePuzzle(): PuzzleDefinition {
         flyStartX: 0,
         flyStartY: 0,
         snapBounce: 0,
+        slice: { sx: 0, sy: 0.72, sw: 1, sh: 0.28 },
         drawShape: (ctx, ghost) => {
           ctx.fillStyle = ghost ? '#DDE4EE' : '#8D5524';
           ctx.strokeStyle = ghost ? '#B4C1D4' : '#5D3615';
@@ -432,8 +462,8 @@ function buildBoatPuzzle(): PuzzleDefinition {
     pieces: [
       {
         id: 'hull',
-        targetX: 865,
-        targetY: 438,
+        targetX: BOARD_LEFT + 0.5 * BOARD_SIZE,
+        targetY: BOARD_TOP + (0.7 + 0.15) * BOARD_SIZE,
         trayX: 255,
         trayY: 482,
         x: 255,
@@ -444,6 +474,7 @@ function buildBoatPuzzle(): PuzzleDefinition {
         flyStartX: 0,
         flyStartY: 0,
         snapBounce: 0,
+        slice: { sx: 0, sy: 0.7, sw: 1, sh: 0.3 },
         drawShape: (ctx, ghost) => {
           ctx.fillStyle = ghost ? '#DDE4EE' : '#FF7043';
           ctx.strokeStyle = ghost ? '#B4C1D4' : '#C64119';
@@ -460,8 +491,8 @@ function buildBoatPuzzle(): PuzzleDefinition {
       },
       {
         id: 'main-sail',
-        targetX: 830,
-        targetY: 295,
+        targetX: BOARD_LEFT + 0.5 * BOARD_SIZE,
+        targetY: BOARD_TOP + 0.21 * BOARD_SIZE,
         trayX: 240,
         trayY: 210,
         x: 240,
@@ -472,6 +503,7 @@ function buildBoatPuzzle(): PuzzleDefinition {
         flyStartX: 0,
         flyStartY: 0,
         snapBounce: 0,
+        slice: { sx: 0, sy: 0, sw: 1, sh: 0.42 },
         drawShape: (ctx, ghost) => {
           ctx.fillStyle = ghost ? '#DDE4EE' : '#FFFFFF';
           ctx.strokeStyle = ghost ? '#B4C1D4' : '#B0BEC5';
@@ -487,8 +519,8 @@ function buildBoatPuzzle(): PuzzleDefinition {
       },
       {
         id: 'jib-sail',
-        targetX: 936,
-        targetY: 312,
+        targetX: BOARD_LEFT + 0.5 * BOARD_SIZE,
+        targetY: BOARD_TOP + (0.42 + 0.14) * BOARD_SIZE,
         trayX: 265,
         trayY: 350,
         x: 265,
@@ -499,6 +531,7 @@ function buildBoatPuzzle(): PuzzleDefinition {
         flyStartX: 0,
         flyStartY: 0,
         snapBounce: 0,
+        slice: { sx: 0, sy: 0.42, sw: 1, sh: 0.28 },
         drawShape: (ctx, ghost) => {
           ctx.fillStyle = ghost ? '#DDE4EE' : '#FFD54F';
           ctx.strokeStyle = ghost ? '#B4C1D4' : '#E09F1F';
@@ -800,12 +833,14 @@ export class PuzzleScene implements Scene {
       ctx.restore();
     }
 
+    const puzzleSprite = getSprite(PUZZLE_SPRITES[this.puzzle.id]);
+
     // Target ghost silhouettes
     for (const pc of this.puzzle.pieces) {
       if (pc.snapped) continue;
       ctx.save();
       ctx.translate(pc.targetX, pc.targetY);
-      pc.drawShape(ctx, true, this.time);
+      this.drawPieceGraphic(ctx, pc, puzzleSprite, true, true);
       ctx.restore();
     }
 
@@ -848,18 +883,18 @@ export class PuzzleScene implements Scene {
       ctx.save();
       ctx.translate(pc.x, pc.y + celebrateOffsetY);
       ctx.scale(b, b);
-      pc.drawShape(ctx, false, this.time);
+      this.drawPieceGraphic(ctx, pc, puzzleSprite, false, false);
       ctx.restore();
     }
 
     // Loose pieces in tray or flying
     for (const pc of this.puzzle.pieces) {
       if (pc.snapped || pc === this.draggingPiece) continue;
-      const scale = pc.flying ? 0.92 : 0.68;
+      const scale = pc.flying ? 0.92 : 0.62;
       ctx.save();
       ctx.translate(pc.x, pc.y);
       ctx.scale(scale, scale);
-      pc.drawShape(ctx, false, this.time);
+      this.drawPieceGraphic(ctx, pc, puzzleSprite, false, true);
       ctx.restore();
     }
 
@@ -867,23 +902,76 @@ export class PuzzleScene implements Scene {
     if (this.draggingPiece) {
       ctx.save();
       ctx.translate(this.draggingPiece.x, this.draggingPiece.y);
-      ctx.scale(1.06, 1.06);
+      ctx.scale(1.04, 1.04);
       ctx.shadowColor = 'rgba(0,0,0,0.22)';
       ctx.shadowBlur = 18;
       ctx.shadowOffsetY = 8;
-      this.draggingPiece.drawShape(ctx, false, this.time);
+      this.drawPieceGraphic(ctx, this.draggingPiece, puzzleSprite, false, true);
       ctx.restore();
     }
 
     this.particles.render(ctx);
 
     if (this.celebrated) {
-      drawEndDishButtons(ctx, this.time, (c, x, y, r) => {
-        drawPuzzleIcon(c, x, y, r * 0.85);
-      });
+      drawEndDishButtons(
+        ctx,
+        this.time,
+        (c, x, y, r) => {
+          drawPuzzleIcon(c, x, y, r * 0.85);
+        },
+        PUZZLE_SPRITES[PUZZLE_BUILDERS[(this.puzzleIndex + 1) % PUZZLE_BUILDERS.length]().id]
+      );
     }
 
     this.hint.render(ctx);
     this.homeButton.render(ctx);
+  }
+
+  private drawPieceGraphic(
+    ctx: CanvasRenderingContext2D,
+    pc: PuzzlePiece,
+    puzzleSprite: HTMLImageElement | null,
+    ghost: boolean,
+    showCardFrame: boolean
+  ): void {
+    if (!puzzleSprite) {
+      pc.drawShape(ctx, ghost, this.time);
+      return;
+    }
+
+    const { sx, sy, sw, sh } = pc.slice;
+    const dw = sw * BOARD_SIZE;
+    const dh = sh * BOARD_SIZE;
+    const ix = Math.round(sx * puzzleSprite.naturalWidth);
+    const iy = Math.round(sy * puzzleSprite.naturalHeight);
+    const iw = Math.round(sw * puzzleSprite.naturalWidth);
+    const ih = Math.round(sh * puzzleSprite.naturalHeight);
+
+    if (ghost) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(218, 226, 236, 0.45)';
+      ctx.strokeStyle = '#B8C4D2';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.roundRect(-dw * 0.5 + 3, -dh * 0.5 + 3, dw - 6, dh - 6, 12);
+      ctx.fill();
+      ctx.stroke();
+      ctx.globalAlpha = 0.24;
+      ctx.drawImage(puzzleSprite, ix, iy, iw, ih, -dw * 0.5, -dh * 0.5, dw, dh);
+      ctx.restore();
+      return;
+    }
+
+    if (showCardFrame) {
+      ctx.fillStyle = 'rgba(255, 252, 245, 0.92)';
+      ctx.strokeStyle = '#C99F6D';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(-dw * 0.5 - 2, -dh * 0.5 - 2, dw + 4, dh + 4, 14);
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.drawImage(puzzleSprite, ix, iy, iw, ih, -dw * 0.5, -dh * 0.5, dw, dh);
   }
 }

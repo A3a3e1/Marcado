@@ -85,7 +85,23 @@ const PROMPTS = {
   'hub-puzzles':
     'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: a cute colorful toy wooden puzzle showing interlocking bright chunky red, blue, yellow, and green puzzle pieces, warm realistic painted storybook children game art style, centered with generous white margin, NO outer shadow, NO text.',
   'hub-music':
-    'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: a cute colorful rainbow wooden toy xylophone with two wooden mallets and floating golden music sparkles, warm realistic painted storybook children game art style, centered with generous white margin, NO outer shadow, NO text.'
+    'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: a cute colorful rainbow wooden toy xylophone with two wooden mallets and floating golden music sparkles, warm realistic painted storybook children game art style, centered with generous white margin, NO outer shadow, NO text.',
+  'puzzle-rocket':
+    'One square 1:1 2D storybook illustration on a solid pure white (#FFFFFF) background: a cute chunky bright red-and-white wooden toy space rocket standing strictly upright and vertically centered with a round blue porthole window and bright red fins, filling most of the square cleanly with even white margin, NO flames underneath, NO ground shadow, NO corner frame, NO text.',
+  'puzzle-train':
+    'One square 1:1 2D storybook illustration on a solid pure white (#FFFFFF) background: a cute chunky colorful toy steam train locomotive in clean side-view (bright blue boiler with orange smokestack, bright red cab with sunny yellow roof, big dark round wheels), filling most of the square cleanly with even white margin, NO ground shadow, NO tracks, NO corner frame, NO text.',
+  'puzzle-house':
+    'One square 1:1 2D storybook illustration on a solid pure white (#FFFFFF) background: a cute cozy toy storybook cottage house facing front with bright coral-red pitched roof, little chimney, sunny warm cream-yellow walls, sky-blue window, and arched wooden front door, filling most of the square cleanly with even white margin, NO ground shadow, NO corner frame, NO text.',
+  'puzzle-boat':
+    'One square 1:1 2D storybook illustration on a solid pure white (#FFFFFF) background: a cute bright storybook wooden sailboat facing slightly right with orange wooden hull, tall crisp white main sail, and sunny yellow triangular front jib sail, filling most of the square cleanly with even white margin, NO water, NO ground shadow, NO corner frame, NO text.',
+  'music-bg':
+    'Widescreen 16:9 landscape 2D storybook children game background illustration of a cozy pastel wooden music playroom stage: soft warm purple and cream theater curtains framing the left and right edges, festive colorful triangle bunting along the very top, warm golden stage spotlight glow on polished wooden floor planks. Warm cozy painted storybook style. IMPORTANT: NO instruments, NO xylophone, NO drums, NO people, NO text.',
+  'drum-bongo':
+    'One square 1:1 2D game sprite on a solid pure white (#FFFFFF) background: a cute round turquoise-and-coral toy bongo drum seen straight-on from top-down circular view, with warm cream drumskin head and cheerful pastel star motif, centered with generous pure white margin, NO drumsticks, NO shadow, NO corner frame, NO text.',
+  'drum-kick':
+    'One square 1:1 2D game sprite on a solid pure white (#FFFFFF) background: a cute round bright red-and-gold toy bass drum seen straight-on from top-down circular view, with warm cream drumskin head and shiny golden star emblem in center, centered with generous pure white margin, NO drumsticks, NO shadow, NO corner frame, NO text.',
+  'drum-cymbal':
+    'One square 1:1 2D game sprite on a solid pure white (#FFFFFF) background: a cute shiny golden brass kids toy cymbal seen straight-on from top-down circular view, with delicate concentric shimmer rings and warm bronze bell cap in center, centered with generous pure white margin, NO shadow, NO corner frame, NO text.'
 };
 
 async function generateOne(apiKey, name, prompt, outDir) {
