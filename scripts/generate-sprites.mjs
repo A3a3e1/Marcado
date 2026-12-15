@@ -145,7 +145,9 @@ const PROMPTS = {
   'puzzle-castle':
     'Full-bleed square 1:1 painted storybook children picture filling the entire edge-to-edge canvas with NO white border and NO frame: a whimsical fairytale pastel stone castle with colorful pointed towers, fluttering flags, stone bridge over a sparkling moat, bright flower meadow, and sunny blue sky. Rich edge-to-edge scenery, NO text.',
   'puzzle-submarine':
-    'Full-bleed square 1:1 painted storybook children picture filling the entire edge-to-edge canvas with NO white border and NO frame: a cute chunky bright yellow toy submarine exploring a vibrant colorful underwater coral reef with a friendly green sea turtle, smiling pink starfish, glowing sunbeams, bubbles, and colorful fish. Rich edge-to-edge scenery, NO text.'
+    'Full-bleed square 1:1 painted storybook children picture filling the entire edge-to-edge canvas with NO white border and NO frame: a cute chunky bright yellow toy submarine exploring a vibrant colorful underwater coral reef with a friendly green sea turtle, smiling pink starfish, glowing sunbeams, bubbles, and colorful fish. Rich edge-to-edge scenery, NO text.',
+  'tool-flashlight':
+    'One square 1:1 2D game tool sprite on a solid pure white (#FFFFFF) background: a cute chunky bright sunny-yellow and sky-blue kids toy handheld flashlight angled diagonally so the glowing lens head points toward top-left and the chunky rounded grip handle with red power button points toward bottom-right, warm painted storybook children game style, centered with generous pure white margin, NO light beam, NO ground shadow, NO corner frame, NO text.'
 };
 
 async function generateOne(apiKey, name, prompt, outDir) {

@@ -51,6 +51,7 @@ export type SpriteKey =
   | 'drum-cymbal'
   | 'tool-shower'
   | 'tool-sponge'
+  | 'tool-flashlight'
   | 'fx-mud'
   | 'fx-foam'
   | 'inst-tambourine'
@@ -139,6 +140,7 @@ const SPRITE_PATHS: Record<SpriteKey, string> = {
   'drum-cymbal': './sprites/drum-cymbal.png',
   'tool-shower': './sprites/tool-shower.png',
   'tool-sponge': './sprites/tool-sponge.png',
+  'tool-flashlight': './sprites/tool-flashlight.png',
   'fx-mud': './sprites/fx-mud.png',
   'fx-foam': './sprites/fx-foam.png',
   'inst-tambourine': './sprites/inst-tambourine.png',

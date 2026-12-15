@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marcade-kitchen-v15';
+const CACHE_NAME = 'marcade-kitchen-v16';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -58,6 +58,7 @@ const CORE_ASSETS = [
   './sprites/drum-cymbal.png',
   './sprites/tool-shower.png',
   './sprites/tool-sponge.png',
+  './sprites/tool-flashlight.png',
   './sprites/fx-mud.png',
   './sprites/fx-foam.png',
   './sprites/inst-tambourine.png',

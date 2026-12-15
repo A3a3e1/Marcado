@@ -53,6 +53,8 @@ export interface HidingSpot {
   occupant: HiderKind | null;
   isTarget: boolean;
   found: boolean;
+  litGlow: number;
+  clueSoundCooldown: number;
 }
 
 export interface ShuffleMove {

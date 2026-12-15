@@ -98,6 +98,9 @@ export class HideAndSeekScene implements Scene {
 
   private lightX = 640;
   private lightY = 360;
+  private nightFade = 0;
+  private pointerMaxDrag = 0;
+  private nightHasDragged = false;
   private pointerDownPos: { x: number; y: number } | null = null;
 
   private decoys: DecoyEntity[] = [];
@@ -156,6 +159,7 @@ export class HideAndSeekScene implements Scene {
   private startMode(selectedMode: HideSeekMode): void {
     this.mode = selectedMode;
     this.completedRounds = 0;
+    this.nightHasDragged = false;
     this.decoys = [];
     this.poppedEntities = [];
     this.particles.clear();
@@ -205,7 +209,9 @@ export class HideAndSeekScene implements Scene {
         peekLevel: 0,
         occupant: null,
         isTarget: false,
-        found: false
+        found: false,
+        litGlow: 0,
+        clueSoundCooldown: 0
       }));
     }
 
@@ -225,7 +231,9 @@ export class HideAndSeekScene implements Scene {
         peekLevel: 0,
         occupant: null,
         isTarget: false,
-        found: false
+        found: false,
+        litGlow: 0,
+        clueSoundCooldown: 0
       });
     }
     return spots;
@@ -242,6 +250,8 @@ export class HideAndSeekScene implements Scene {
     this.activeMoves = [];
     this.lightX = 640;
     this.lightY = 360;
+    this.nightFade = 0;
+    this.pointerMaxDrag = 0;
 
     this.spots = this.createSpotsForMode();
     const targets = this.roundTargets[index];
@@ -577,11 +587,52 @@ export class HideAndSeekScene implements Scene {
 
     this.phaseTimer += dt;
 
+    if (this.mode === 'night') {
+      if (this.phase === 'searching') {
+        this.nightFade = Math.min(1, this.nightFade + dt * 2.4);
+        for (const spot of this.spots) {
+          spot.clueSoundCooldown = Math.max(0, spot.clueSoundCooldown - dt);
+          const isLit = Math.hypot(this.lightX - spot.x, this.lightY - spot.y) <= 178;
+          const prevGlow = spot.litGlow;
+          spot.litGlow = isLit
+            ? Math.min(1, spot.litGlow + dt * 6.5)
+            : Math.max(0, spot.litGlow - dt * 4.5);
+
+          if (
+            spot.isTarget &&
+            !spot.found &&
+            prevGlow < 0.45 &&
+            spot.litGlow >= 0.45 &&
+            spot.clueSoundCooldown <= 0
+          ) {
+            spot.shakeAnim = Math.max(spot.shakeAnim, 0.72);
+            audio.playChirp(1.18);
+            spot.clueSoundCooldown = 1.8;
+          }
+        }
+      } else {
+        this.nightFade = Math.max(0, this.nightFade - dt * 2.8);
+        for (const spot of this.spots) {
+          spot.litGlow = Math.max(0, spot.litGlow - dt * 4.5);
+        }
+      }
+    }
+
     if (this.phase === 'intro') {
       const dur = this.mode === 'classic' ? 0.95 : 1.15;
       if (this.phaseTimer >= dur) {
-        this.phase = 'hiding';
-        this.phaseTimer = 0;
+        if (this.mode === 'night') {
+          this.phase = 'searching';
+          this.phaseTimer = 0;
+          audio.playPop(0.85);
+          if (this.roundIndex === 0 && !this.nightHasDragged) {
+            this.hint.setEnabled(true);
+            this.hint.setConfig({ mode: 'drag', x1: 520, y1: 360, x2: 760, y2: 360 });
+          }
+        } else {
+          this.phase = 'hiding';
+          this.phaseTimer = 0;
+        }
       }
       return;
     }
@@ -701,25 +752,35 @@ export class HideAndSeekScene implements Scene {
     if (this.phase !== 'searching') return;
 
     this.pointerDownPos = { x: p.x, y: p.y };
+    this.pointerMaxDrag = 0;
     if (this.mode === 'night') {
       this.lightX = p.x;
       this.lightY = p.y;
+      return;
     }
 
+    this.handleSpotTap(p.x, p.y, false);
+  }
+
+  private handleSpotTap(x: number, y: number, instantRevealIfLit: boolean): void {
     const hitPad = this.mode === 'classic' ? 20 : 14;
     for (const spot of this.spots) {
-      const dx = p.x - spot.x;
-      const dy = p.y - spot.y;
+      const dx = x - spot.x;
+      const dy = y - spot.y;
       if (dx * dx + dy * dy > (spot.r + hitPad) * (spot.r + hitPad)) continue;
 
       if (spot.isTarget && !spot.found) {
+        if (instantRevealIfLit && spot.litGlow >= 0.35) {
+          this.revealTargetSpot(spot);
+          return;
+        }
         if (spot.peekLevel === 0) {
           spot.peekLevel = 1;
           spot.shakeAnim = 1;
           this.swipeSpotId = spot.id;
           this.swipeAccum = 0;
-          this.lastSwipeX = p.x;
-          this.lastSwipeY = p.y;
+          this.lastSwipeX = x;
+          this.lastSwipeY = y;
           audio.playPop(1.1);
           if (spot.occupant && isVehicleHider(spot.occupant)) audio.playHonk();
           else audio.playChirp(1.05);
@@ -780,6 +841,15 @@ export class HideAndSeekScene implements Scene {
     if (this.mode === 'night') {
       this.lightX = p.x;
       this.lightY = p.y;
+      if (this.pointerDownPos) {
+        const d = Math.hypot(p.x - this.pointerDownPos.x, p.y - this.pointerDownPos.y);
+        this.pointerMaxDrag = Math.max(this.pointerMaxDrag, d);
+        if (this.pointerMaxDrag >= 28) {
+          this.nightHasDragged = true;
+          this.hint.setEnabled(false);
+          this.hint.setConfig(null);
+        }
+      }
     }
 
     if (this.swipeSpotId !== null && this.pointerDownPos) {
@@ -800,8 +870,17 @@ export class HideAndSeekScene implements Scene {
 
   public onPointerUp(p: PointerState): void {
     this.homeButton.onPointerUp(p);
+    if (
+      this.mode === 'night' &&
+      this.phase === 'searching' &&
+      this.pointerDownPos &&
+      this.pointerMaxDrag < 28
+    ) {
+      this.handleSpotTap(p.x, p.y, true);
+    }
     this.swipeSpotId = null;
     this.pointerDownPos = null;
+    this.pointerMaxDrag = 0;
   }
 
   private drawTopProgress(ctx: CanvasRenderingContext2D): void {
@@ -846,9 +925,13 @@ export class HideAndSeekScene implements Scene {
       if ((isDone || isActive) && targets.length > 0) {
         if (targets.length === 1) {
           drawHider(ctx, targets[0], cx, y + 1, 0.34);
-        } else {
+        } else if (targets.length === 2) {
           drawHider(ctx, targets[0], cx - 9, y, 0.23);
           drawHider(ctx, targets[1], cx + 9, y + 2, 0.23);
+        } else {
+          drawHider(ctx, targets[0], cx - 9, y - 6, 0.19);
+          drawHider(ctx, targets[1], cx + 9, y - 6, 0.19);
+          drawHider(ctx, targets[2], cx, y + 9, 0.19);
         }
       } else {
         ctx.fillStyle = '#99AD96';
@@ -871,9 +954,8 @@ export class HideAndSeekScene implements Scene {
       return;
     }
 
-    this.drawTopProgress(ctx);
-
     if (this.phase === 'celebrate') {
+      this.drawTopProgress(ctx);
       for (const f of this.celebrateFriends) {
         const b = Math.sin(f.bounce * Math.PI) * 26;
         const bob = Math.sin(this.time * 3.2 + f.phase) * 5;
@@ -888,8 +970,9 @@ export class HideAndSeekScene implements Scene {
     }
 
     const spotScale = this.mode === 'classic' ? 1 : 0.86;
+    const isNightMode = this.mode === 'night';
     for (const spot of this.spots) {
-      drawSpotProp(ctx, spot, this.time, spotScale);
+      drawSpotProp(ctx, spot, this.time, spotScale, isNightMode);
     }
 
     for (const d of this.decoys) {
@@ -974,16 +1057,24 @@ export class HideAndSeekScene implements Scene {
       }
     }
 
-    // Night Flashlight darkness overlay during shuffle & search
-    if (this.mode === 'night') {
-      if (this.phase === 'shuffling') {
-        drawFlashlightOverlay(ctx, this.viewport, 640, 360, 440, 0.46, this.time);
-      } else if (this.phase === 'searching') {
-        drawFlashlightOverlay(ctx, this.viewport, this.lightX, this.lightY, 225, 0.92, this.time);
-      }
+    // Night Flashlight darkness overlay during night search (smooth fade in/out)
+    if (this.mode === 'night' && this.nightFade > 0.01) {
+      drawFlashlightOverlay(
+        ctx,
+        this.viewport,
+        this.lightX,
+        this.lightY,
+        200,
+        this.nightFade * 0.95,
+        this.time
+      );
     }
 
+    this.drawTopProgress(ctx);
     this.particles.render(ctx);
+    if (this.mode === 'night' && this.phase === 'searching') {
+      this.hint.render(ctx);
+    }
     this.homeButton.render(ctx);
   }
 }

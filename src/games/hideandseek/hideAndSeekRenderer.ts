@@ -384,18 +384,80 @@ export function drawBackdrop(
   }
 }
 
+function drawGlowingPeekEyes(
+  ctx: CanvasRenderingContext2D,
+  spotId: number,
+  litGlow: number,
+  time: number
+): void {
+  ctx.save();
+
+  // Warm golden aura around the spot silhouette
+  ctx.fillStyle = `rgba(255, 241, 118, ${0.28 * litGlow})`;
+  ctx.beginPath();
+  ctx.arc(0, -8, 66, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Shadowed peek recess so glowing eyes contrast cleanly on any prop
+  ctx.fillStyle = `rgba(12, 18, 42, ${0.78 * litGlow})`;
+  ctx.beginPath();
+  ctx.ellipse(0, -10, 32, 16, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const blinkCycle = (time * 0.85 + spotId * 1.3) % 3.1;
+  const eyeScaleY = blinkCycle > 2.88 ? 0.15 : 1;
+  const glanceX = Math.sin(time * 2.4 + spotId) * 2.2;
+
+  for (const side of [-1, 1]) {
+    const ex = side * 13;
+    const ey = -10;
+    ctx.save();
+    ctx.translate(ex, ey);
+    ctx.scale(1, eyeScaleY);
+
+    ctx.fillStyle = `rgba(255, 238, 88, ${0.45 * litGlow})`;
+    ctx.beginPath();
+    ctx.arc(0, 0, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.globalAlpha *= litGlow;
+    ctx.fillStyle = '#FFF9C4';
+    ctx.beginPath();
+    ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#1C1528';
+    ctx.beginPath();
+    ctx.arc(glanceX, 0.5, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#FFFFFF';
+    ctx.beginPath();
+    ctx.arc(glanceX - 1.8, -1.8, 1.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.restore();
+}
+
 export function drawSpotProp(
   ctx: CanvasRenderingContext2D,
   spot: HidingSpot,
   time: number,
-  spotScale = 1
+  spotScale = 1,
+  isNightMode = false
 ): void {
   const shake = spot.shakeAnim > 0 ? Math.sin(spot.shakeAnim * Math.PI * 6) * 0.12 : 0;
+  const hasNightClue = isNightMode && spot.isTarget && !spot.found && spot.litGlow > 0.15;
+  const nightRustle = hasNightClue
+    ? Math.sin(time * 16 + spot.id * 1.7) * 0.065 * spot.litGlow
+    : 0;
 
   ctx.save();
   ctx.translate(spot.x, spot.y);
   ctx.scale(spotScale, spotScale);
-  ctx.rotate(shake);
+  ctx.rotate(shake + nightRustle);
 
   if (spot.checked || spot.found) {
     ctx.globalAlpha = 0.36;
@@ -427,17 +489,19 @@ export function drawSpotProp(
   const spotSprite = getSprite(spotSpriteMap[spot.kind]);
   if (spotSprite) {
     ctx.drawImage(spotSprite, -80, -88, 160, 160);
-    ctx.restore();
-    return;
+  } else {
+    // Vector fallback
+    ctx.fillStyle = spot.kind === 'mushroom' ? '#EF5350' : '#4CAF50';
+    ctx.strokeStyle = '#2E7D32';
+    ctx.lineWidth = 3;
+    drawRoundedPath(ctx, -64, -46, 128, 96, 28);
+    ctx.fill();
+    ctx.stroke();
   }
 
-  // Vector fallback
-  ctx.fillStyle = spot.kind === 'mushroom' ? '#EF5350' : '#4CAF50';
-  ctx.strokeStyle = '#2E7D32';
-  ctx.lineWidth = 3;
-  drawRoundedPath(ctx, -64, -46, 128, 96, 28);
-  ctx.fill();
-  ctx.stroke();
+  if (hasNightClue) {
+    drawGlowingPeekEyes(ctx, spot.id, spot.litGlow, time);
+  }
   ctx.restore();
 }
 
@@ -456,16 +520,41 @@ export function drawFlashlightOverlay(
   const bh = b.bottom - b.top;
 
   ctx.save();
-  const grad = ctx.createRadialGradient(lightX, lightY, radius * 0.22, lightX, lightY, radius);
-  grad.addColorStop(0, 'rgba(255, 248, 200, 0)');
-  grad.addColorStop(0.55, `rgba(18, 24, 58, ${dimAlpha * 0.28})`);
-  grad.addColorStop(0.9, `rgba(8, 12, 34, ${dimAlpha})`);
-  grad.addColorStop(1, `rgba(8, 12, 34, ${dimAlpha})`);
+  const grad = ctx.createRadialGradient(lightX, lightY, radius * 0.2, lightX, lightY, radius);
+  grad.addColorStop(0, 'rgba(255, 250, 210, 0)');
+  grad.addColorStop(0.56, `rgba(16, 22, 52, ${dimAlpha * 0.2})`);
+  grad.addColorStop(0.86, `rgba(6, 10, 28, ${dimAlpha})`);
+  grad.addColorStop(1, `rgba(6, 10, 28, ${dimAlpha})`);
   ctx.fillStyle = grad;
   ctx.fillRect(b.left, b.top, bw, bh);
 
-  // Subtle warm flashlight halo rim
-  ctx.strokeStyle = `rgba(255, 241, 118, ${0.35 * dimAlpha})`;
+  let fx = Math.min(VIRTUAL_WIDTH - 58, lightX + 108);
+  let fy = Math.min(VIRTUAL_HEIGHT - 68, lightY + 98);
+  if (Math.hypot(lightX - fx, lightY - fy) < 60) {
+    fx = Math.max(60, lightX - 108);
+  }
+  const angleToBeam = Math.atan2(lightY - fy, lightX - fx);
+
+  // Warm conical light beam from flashlight lens to spotlight area
+  const lx = fx + Math.cos(angleToBeam) * 34;
+  const ly = fy + Math.sin(angleToBeam) * 34;
+  const nx = -Math.sin(angleToBeam);
+  const ny = Math.cos(angleToBeam);
+  const coneEndR = radius * 0.72;
+  const coneGrad = ctx.createLinearGradient(lx, ly, lightX, lightY);
+  coneGrad.addColorStop(0, `rgba(255, 245, 165, ${0.32 * dimAlpha})`);
+  coneGrad.addColorStop(1, 'rgba(255, 245, 165, 0)');
+  ctx.fillStyle = coneGrad;
+  ctx.beginPath();
+  ctx.moveTo(lx + nx * 16, ly + ny * 16);
+  ctx.lineTo(lightX + nx * coneEndR, lightY + ny * coneEndR);
+  ctx.lineTo(lightX - nx * coneEndR, lightY - ny * coneEndR);
+  ctx.lineTo(lx - nx * 16, ly - ny * 16);
+  ctx.closePath();
+  ctx.fill();
+
+  // Warm flashlight halo rim
+  ctx.strokeStyle = `rgba(255, 241, 118, ${0.42 * dimAlpha})`;
   ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.arc(lightX, lightY, radius * 0.82, 0, Math.PI * 2);
@@ -473,15 +562,46 @@ export function drawFlashlightOverlay(
 
   // Gentle ambient drifting fireflies in the dark
   for (let i = 0; i < 6; i++) {
-    const fx = 160 + i * 195 + Math.sin(time * 1.4 + i * 2) * 35;
-    const fy = 210 + ((i % 2) * 230) + Math.cos(time * 1.8 + i) * 24;
+    const fxFly = 160 + i * 195 + Math.sin(time * 1.4 + i * 2) * 35;
+    const fyFly = 210 + ((i % 2) * 230) + Math.cos(time * 1.8 + i) * 24;
     const glow = Math.max(0, Math.sin(time * 3.5 + i * 1.7)) * dimAlpha;
     if (glow < 0.15) continue;
     ctx.fillStyle = `rgba(255, 238, 88, ${glow * 0.7})`;
     ctx.beginPath();
-    ctx.arc(fx, fy, 4.5, 0, Math.PI * 2);
+    ctx.arc(fxFly, fyFly, 4.5, 0, Math.PI * 2);
     ctx.fill();
   }
+
+  // Handheld flashlight body drawn on top of darkness overlay
+  ctx.save();
+  ctx.translate(fx, fy);
+  ctx.rotate(angleToBeam + Math.PI * 0.82);
+  ctx.globalAlpha = Math.min(1, dimAlpha * 1.4);
+
+  const flashlightSprite = getSprite('tool-flashlight');
+  if (flashlightSprite) {
+    ctx.drawImage(flashlightSprite, -62, -62, 124, 124);
+  } else {
+    // Vector toy flashlight fallback pointing toward lens side (~ -150 deg)
+    ctx.rotate(-Math.PI * 0.82);
+    ctx.fillStyle = '#FFD54F';
+    ctx.strokeStyle = '#E09F1F';
+    ctx.lineWidth = 3;
+    drawRoundedPath(ctx, -18, -14, 58, 28, 12);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#42A5F5';
+    ctx.strokeStyle = '#1E88E5';
+    drawRoundedPath(ctx, 20, -22, 22, 44, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#EF5350';
+    ctx.beginPath();
+    ctx.arc(-2, 0, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+
   ctx.restore();
 }
 
@@ -548,20 +668,37 @@ export function drawModeCards(
     } else if (c.id === 'night') {
       ctx.fillStyle = '#1E2B58';
       ctx.beginPath();
-      ctx.arc(-14, -18, 70, 0, Math.PI * 2);
+      ctx.arc(-18, -14, 72, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = 'rgba(255, 241, 118, 0.28)';
+
+      // Warm beam cone shining from bottom-right flashlight onto owl
+      const beamGrad = ctx.createLinearGradient(56, 28, -32, -26);
+      beamGrad.addColorStop(0, 'rgba(255, 241, 118, 0.55)');
+      beamGrad.addColorStop(1, 'rgba(255, 241, 118, 0.12)');
+      ctx.fillStyle = beamGrad;
       ctx.beginPath();
-      ctx.moveTo(-64, 24);
-      ctx.lineTo(18, -74);
-      ctx.lineTo(48, 8);
+      ctx.moveTo(54, 24);
+      ctx.lineTo(-42, -74);
+      ctx.lineTo(-76, 12);
       ctx.closePath();
       ctx.fill();
-      drawAnimal(ctx, 'owl', 0, -14, 0.9);
+
+      // Crescent moon & tiny stars
       ctx.fillStyle = '#FFF59D';
       ctx.beginPath();
-      ctx.arc(-52, -52, 13, 0, Math.PI * 2);
+      ctx.arc(-58, -50, 12, 0, Math.PI * 2);
       ctx.fill();
+      ctx.fillStyle = '#1E2B58';
+      ctx.beginPath();
+      ctx.arc(-53, -53, 9, 0, Math.PI * 2);
+      ctx.fill();
+
+      drawAnimal(ctx, 'owl', -18, -14, 0.88);
+
+      const flashlight = getSprite('tool-flashlight');
+      if (flashlight) {
+        ctx.drawImage(flashlight, 25, -5, 78, 78);
+      }
     } else if (c.id === 'double') {
       drawAnimal(ctx, 'fox', -52, -18, 0.88);
       drawAnimal(ctx, 'puppy', 44, -12, 0.88);
