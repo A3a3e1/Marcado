@@ -103,7 +103,7 @@ npm run preview
 
 ## Деплой на GitHub Pages
 
-У репозиторії налаштований workflow `.github/workflows/deploy.yml`, який збирає проєкт і публікує папку `dist/` при push у гілки `main` або `feat/cooking-dishes` (або вручну через `workflow_dispatch`).
+У репозиторії налаштований workflow `.github/workflows/deploy.yml`, який збирає проєкт і публікує папку `dist/` при push у гілки `main` або `master` (або вручну через `workflow_dispatch`).
 
 Одноразове налаштування у GitHub:
 1. Відкрийте **Settings -> Pages** у вашому репозиторії.
