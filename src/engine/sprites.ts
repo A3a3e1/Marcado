@@ -18,12 +18,17 @@ export type SpriteKey =
   | 'hide-cat'
   | 'hide-duck'
   | 'hide-frog'
+  | 'hide-puppy'
+  | 'hide-fox'
+  | 'hide-owl'
   | 'spot-bush'
   | 'spot-tree'
   | 'spot-gift'
   | 'spot-hay'
   | 'spot-tent'
   | 'spot-flowers'
+  | 'spot-mushroom'
+  | 'spot-basket'
   | 'hub-hideandseek'
   | 'hub-balloons'
   | 'hub-puzzles'
@@ -32,6 +37,14 @@ export type SpriteKey =
   | 'puzzle-train'
   | 'puzzle-house'
   | 'puzzle-boat'
+  | 'puzzle-dino'
+  | 'puzzle-excavator'
+  | 'puzzle-airplane'
+  | 'puzzle-whale'
+  | 'puzzle-lion'
+  | 'puzzle-helicopter'
+  | 'puzzle-castle'
+  | 'puzzle-submarine'
   | 'music-bg'
   | 'drum-bongo'
   | 'drum-kick'
@@ -93,12 +106,17 @@ const SPRITE_PATHS: Record<SpriteKey, string> = {
   'hide-cat': './sprites/hide-cat.png',
   'hide-duck': './sprites/hide-duck.png',
   'hide-frog': './sprites/hide-frog.png',
+  'hide-puppy': './sprites/hide-puppy.png',
+  'hide-fox': './sprites/hide-fox.png',
+  'hide-owl': './sprites/hide-owl.png',
   'spot-bush': './sprites/spot-bush.png',
   'spot-tree': './sprites/spot-tree.png',
   'spot-gift': './sprites/spot-gift.png',
   'spot-hay': './sprites/spot-hay.png',
   'spot-tent': './sprites/spot-tent.png',
   'spot-flowers': './sprites/spot-flowers.png',
+  'spot-mushroom': './sprites/spot-mushroom.png',
+  'spot-basket': './sprites/spot-basket.png',
   'hub-hideandseek': './sprites/hub-hideandseek.png',
   'hub-balloons': './sprites/hub-balloons.png',
   'hub-puzzles': './sprites/hub-puzzles.png',
@@ -107,6 +125,14 @@ const SPRITE_PATHS: Record<SpriteKey, string> = {
   'puzzle-train': './sprites/puzzle-train.png',
   'puzzle-house': './sprites/puzzle-house.png',
   'puzzle-boat': './sprites/puzzle-boat.png',
+  'puzzle-dino': './sprites/puzzle-dino.png',
+  'puzzle-excavator': './sprites/puzzle-excavator.png',
+  'puzzle-airplane': './sprites/puzzle-airplane.png',
+  'puzzle-whale': './sprites/puzzle-whale.png',
+  'puzzle-lion': './sprites/puzzle-lion.png',
+  'puzzle-helicopter': './sprites/puzzle-helicopter.png',
+  'puzzle-castle': './sprites/puzzle-castle.png',
+  'puzzle-submarine': './sprites/puzzle-submarine.png',
   'music-bg': './sprites/music-bg.png',
   'drum-bongo': './sprites/drum-bongo.png',
   'drum-kick': './sprites/drum-kick.png',

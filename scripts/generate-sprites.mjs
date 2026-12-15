@@ -119,7 +119,33 @@ const PROMPTS = {
   'inst-guitar':
     'One square 1:1 2D game instrument sprite on a solid pure white (#FFFFFF) background: a cute chunky warm honey-wood kids toy acoustic ukulele/guitar with colorful tuning pegs and star rosette around the soundhole, warm painted storybook children game style, centered with generous white margin, NO ground shadow, NO corner frame, NO text.',
   'inst-trumpet':
-    'One square 1:1 2D game instrument sprite on a solid pure white (#FFFFFF) background: a cute chunky shiny golden brass kids toy trumpet horn with three colorful pearl valves, warm painted storybook children game style, centered with generous white margin, NO ground shadow, NO corner frame, NO text.'
+    'One square 1:1 2D game instrument sprite on a solid pure white (#FFFFFF) background: a cute chunky shiny golden brass kids toy trumpet horn with three colorful pearl valves, warm painted storybook children game style, centered with generous white margin, NO ground shadow, NO corner frame, NO text.',
+  'hide-puppy':
+    'One square 1:1 2D game character portrait sprite on a solid pure white (#FFFFFF) background: an adorable cute fluffy golden puppy sitting happily facing front, floppy ears, rosy cheeks, warm friendly eyes, warm realistic painted storybook children game art style, centered with generous white margin, NO ground shadow, NO corner frame, NO text.',
+  'hide-fox':
+    'One square 1:1 2D game character portrait sprite on a solid pure white (#FFFFFF) background: an adorable cute fluffy orange baby fox sitting happily facing front, big bushy tail with white tip, bright playful eyes, warm realistic painted storybook children game art style, centered with generous white margin, NO ground shadow, NO corner frame, NO text.',
+  'hide-owl':
+    'One square 1:1 2D game character portrait sprite on a solid pure white (#FFFFFF) background: an adorable plump sleepy-cute storybook baby owl sitting facing front with warm brown-and-cream feathers, big friendly golden eyes, tiny orange beak, warm realistic painted storybook children game art style, centered with generous white margin, NO ground shadow, NO corner frame, NO text.',
+  'spot-mushroom':
+    'One square 1:1 2D game prop sprite on a solid pure white (#FFFFFF) background: a cute giant whimsical red-and-white spotted storybook toadstool mushroom house with cozy round wooden door, centered with generous white margin, NO ground shadow, NO animals, NO corner frame, NO text.',
+  'spot-basket':
+    'One square 1:1 2D game prop sprite on a solid pure white (#FFFFFF) background: a cute cozy round woven wicker picnic basket with soft pastel checkered cloth peeking out from the lid, centered with generous white margin, NO ground shadow, NO animals, NO corner frame, NO text.',
+  'puzzle-dino':
+    'Full-bleed square 1:1 painted storybook children picture filling the entire edge-to-edge canvas with NO white border and NO frame: a friendly cute green baby dinosaur smiling on a sunny prehistoric meadow filled with palm trees, colorful ferns, a smoking cute volcano in the distance, and a bright rainbow across blue sky with fluffy clouds. Rich edge-to-edge scenery, NO text.',
+  'puzzle-excavator':
+    'Full-bleed square 1:1 painted storybook children picture filling the entire edge-to-edge canvas with NO white border and NO frame: a cute bright yellow toy excavator digger working happily on a sunny sandy construction site with dirt mounds, striped cones, green hills, fluffy clouds, and warm sky. Rich edge-to-edge scenery, NO text.',
+  'puzzle-airplane':
+    'Full-bleed square 1:1 painted storybook children picture filling the entire edge-to-edge canvas with NO white border and NO frame: a cheerful bright red propeller biplane soaring through a sunny pastel blue sky filled with fluffy white clouds, a glowing rainbow, a colorful hot air balloon in the distance, and golden sunbeams. Rich edge-to-edge scenery, NO text.',
+  'puzzle-whale':
+    'Full-bleed square 1:1 painted storybook children picture filling the entire edge-to-edge canvas with NO white border and NO frame: a joyful cute blue whale spouting water in a sparkling turquoise ocean above colorful coral reefs, cheerful little orange and yellow fish, rising bubbles, and a bright warm sun over calm waves. Rich edge-to-edge scenery, NO text.',
+  'puzzle-lion':
+    'Full-bleed square 1:1 painted storybook children picture filling the entire edge-to-edge canvas with NO white border and NO frame: an adorable fluffy golden baby lion cub sitting happily in a sunny colorful African savanna with flat-topped acacia trees, wildflowers, tiny distant giraffes, and warm glowing golden sunset sky. Rich edge-to-edge scenery, NO text.',
+  'puzzle-helicopter':
+    'Full-bleed square 1:1 painted storybook children picture filling the entire edge-to-edge canvas with NO white border and NO frame: a cheerful red-and-yellow rescue helicopter with spinning rotor flying over rolling green hills, a sparkling blue mountain lake, cozy pine trees, and bright clouds. Rich edge-to-edge scenery, NO text.',
+  'puzzle-castle':
+    'Full-bleed square 1:1 painted storybook children picture filling the entire edge-to-edge canvas with NO white border and NO frame: a whimsical fairytale pastel stone castle with colorful pointed towers, fluttering flags, stone bridge over a sparkling moat, bright flower meadow, and sunny blue sky. Rich edge-to-edge scenery, NO text.',
+  'puzzle-submarine':
+    'Full-bleed square 1:1 painted storybook children picture filling the entire edge-to-edge canvas with NO white border and NO frame: a cute chunky bright yellow toy submarine exploring a vibrant colorful underwater coral reef with a friendly green sea turtle, smiling pink starfish, glowing sunbeams, bubbles, and colorful fish. Rich edge-to-edge scenery, NO text.'
 };
 
 async function generateOne(apiKey, name, prompt, outDir) {
