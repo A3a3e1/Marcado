@@ -147,7 +147,43 @@ const PROMPTS = {
   'puzzle-submarine':
     'Full-bleed square 1:1 painted storybook children picture filling the entire edge-to-edge canvas with NO white border and NO frame: a cute chunky bright yellow toy submarine exploring a vibrant colorful underwater coral reef with a friendly green sea turtle, smiling pink starfish, glowing sunbeams, bubbles, and colorful fish. Rich edge-to-edge scenery, NO text.',
   'tool-flashlight':
-    'One square 1:1 2D game tool sprite on a solid pure white (#FFFFFF) background: a cute chunky bright sunny-yellow and sky-blue kids toy handheld flashlight angled diagonally so the glowing lens head points toward top-left and the chunky rounded grip handle with red power button points toward bottom-right, warm painted storybook children game style, centered with generous pure white margin, NO light beam, NO ground shadow, NO corner frame, NO text.'
+    'One square 1:1 2D game tool sprite on a solid pure white (#FFFFFF) background: a cute chunky bright sunny-yellow and sky-blue kids toy handheld flashlight angled diagonally so the glowing lens head points toward top-left and the chunky rounded grip handle with red power button points toward bottom-right, warm painted storybook children game style, centered with generous pure white margin, NO light beam, NO ground shadow, NO corner frame, NO text.',
+  'hub-sorting':
+    'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: a cute chunky bright blue toy steam locomotive pulling a cheerful sunny-yellow freight wagon carrying colorful red, green, and blue geometric toy blocks and a golden star, warm realistic painted storybook children game art style, centered with generous pure white margin, NO ground shadow, NO corner frame, NO text.',
+  'hub-associations':
+    'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: an adorable fluffy white baby bunny happily holding a bright orange carrot sitting beside a cute smiling orange kitten with a little sky-blue fish, warm realistic painted storybook children game art style, centered with generous pure white margin, NO ground shadow, NO corner frame, NO text.',
+  'hub-memory':
+    'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: two playful colorful children memory matching cards slightly overlapping at friendly angles, one royal-blue star-patterned card back and one cream-white flipped card showing an adorable smiling teddy bear portrait, warm realistic painted storybook children game art style, centered with generous pure white margin, NO ground shadow, NO corner frame, NO text.',
+  'hub-builder':
+    'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: a cute chunky bright red-and-yellow toy construction bulldozer placing a curved wooden toy road track piece with a small golden star flag, warm realistic painted storybook children game art style, centered with generous pure white margin, NO ground shadow, NO corner frame, NO text.',
+  'hub-counting':
+    'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: three cheerful chunky pastel wooden toy counting blocks stacked playfully showing bold numbers 1, 2, 3 alongside two glossy ripe red strawberries, warm realistic painted storybook children game art style, centered with generous pure white margin, NO ground shadow, NO corner frame, NO text.',
+  'hub-patterns':
+    'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: an adorable smiling cartoon storybook caterpillar made of vibrant alternating round segments (red, sunny-yellow with a star, sky-blue, mint green) crawling happily, warm realistic painted storybook children game art style, centered with generous pure white margin, NO ground shadow, NO corner frame, NO text.',
+  'hub-tracing':
+    'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: a cute plump smiling yellow-and-black baby bumblebee flying along a curved sparkling rainbow dotted ribbon trail toward a cheerful blooming pink flower, warm realistic painted storybook children game art style, centered with generous pure white margin, NO ground shadow, NO corner frame, NO text.',
+  'assoc-fish':
+    'One square 1:1 2D game sprite on a solid pure white (#FFFFFF) background: a cute plump glossy sky-blue storybook fish smiling happily in clean side-view facing left with shimmering pastel turquoise fins, warm realistic painted storybook children game art style, centered with generous pure white margin, NO water, NO shadow, NO corner frame, NO text.',
+  'assoc-bone':
+    'One square 1:1 2D game sprite on a solid pure white (#FFFFFF) background: a cute chunky glossy cream-white cartoon dog bone toy with soft warm storybook shading, centered horizontally with generous pure white margin, NO ground shadow, NO corner frame, NO text.',
+  'assoc-bug':
+    'One square 1:1 2D game sprite on a solid pure white (#FFFFFF) background: an adorable tiny cute cartoon meadow firefly/ladybug insect with bright red-and-golden smiling body and delicate shimmering translucent wings, warm realistic painted storybook children game art style, centered with generous pure white margin, NO ground shadow, NO corner frame, NO text.',
+  'train-loco':
+    'One square 1:1 2D game sprite on a solid pure white (#FFFFFF) background: a cute chunky bright sky-blue and red toy steam train locomotive facing RIGHT in clean side-view profile, with cozy cab window, shiny red smokestack, warm yellow headlight, and sturdy dark wheels with golden hubs, warm realistic painted storybook children game art style, centered with generous pure white margin, NO tracks, NO smoke, NO ground shadow, NO corner frame, NO text.',
+  'train-wagon':
+    'One square 1:1 2D game sprite on a solid pure white (#FFFFFF) background: a cute chunky clean empty open-top wooden-and-cream toy freight train cargo wagon car in clean side-view profile with low flat open rim and two dark round wheels with yellow hubs, warm realistic painted storybook children game art style, centered with generous pure white margin, NO cargo inside, NO tracks, NO ground shadow, NO corner frame, NO text.',
+  'hab-sky':
+    'Full-bleed square 1:1 painted storybook children background scenery filling entire edge-to-edge canvas with NO white border and NO frame: bright sunny pastel blue sky filled with soft fluffy white clouds and warm glowing golden sun in the upper corner. IMPORTANT: NO airplanes, NO birds, NO balloons, NO text.',
+  'hab-ocean':
+    'Full-bleed square 1:1 painted storybook children background scenery filling entire edge-to-edge canvas with NO white border and NO frame: sparkling turquoise tropical ocean waves with gentle white seafoam under a bright sunny sky horizon. IMPORTANT: NO boats, NO whales, NO fish, NO animals, NO text.',
+  'hab-tracks':
+    'Full-bleed square 1:1 painted storybook children background scenery filling entire edge-to-edge canvas with NO white border and NO frame: cozy storybook wooden railroad train tracks stretching horizontally across a sunny green grass meadow with tiny colorful wildflowers. IMPORTANT: NO train, NO animals, NO text.',
+  'hab-road':
+    'Full-bleed square 1:1 painted storybook children background scenery filling entire edge-to-edge canvas with NO white border and NO frame: clean curved gray asphalt country road with cheerful yellow dashed center line running through sunny green grassy hills and flowers. IMPORTANT: NO cars, NO trucks, NO people, NO text.',
+  'hab-forest':
+    'Full-bleed square 1:1 painted storybook children background scenery filling entire edge-to-edge canvas with NO white border and NO frame: cozy magical sunlit storybook green forest clearing with warm pine and oak trees, soft mossy grass, ferns, and warm golden sunbeams. IMPORTANT: NO animals, NO characters, NO text.',
+  'hab-pond':
+    'Full-bleed square 1:1 painted storybook children background scenery filling entire edge-to-edge canvas with NO white border and NO frame: calm sparkling crystal-blue garden pond with large lush green floating lily pads and a blooming pink water lily flower under soft sunlight. IMPORTANT: NO frogs, NO ducks, NO animals, NO text.'
 };
 
 async function generateOne(apiKey, name, prompt, outDir) {

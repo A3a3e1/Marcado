@@ -33,6 +33,24 @@ export type SpriteKey =
   | 'hub-balloons'
   | 'hub-puzzles'
   | 'hub-music'
+  | 'hub-sorting'
+  | 'hub-associations'
+  | 'hub-memory'
+  | 'hub-builder'
+  | 'hub-counting'
+  | 'hub-patterns'
+  | 'hub-tracing'
+  | 'assoc-fish'
+  | 'assoc-bone'
+  | 'assoc-bug'
+  | 'train-loco'
+  | 'train-wagon'
+  | 'hab-sky'
+  | 'hab-ocean'
+  | 'hab-tracks'
+  | 'hab-road'
+  | 'hab-forest'
+  | 'hab-pond'
   | 'puzzle-rocket'
   | 'puzzle-train'
   | 'puzzle-house'
@@ -122,6 +140,24 @@ const SPRITE_PATHS: Record<SpriteKey, string> = {
   'hub-balloons': './sprites/hub-balloons.png',
   'hub-puzzles': './sprites/hub-puzzles.png',
   'hub-music': './sprites/hub-music.png',
+  'hub-sorting': './sprites/hub-sorting.png',
+  'hub-associations': './sprites/hub-associations.png',
+  'hub-memory': './sprites/hub-memory.png',
+  'hub-builder': './sprites/hub-builder.png',
+  'hub-counting': './sprites/hub-counting.png',
+  'hub-patterns': './sprites/hub-patterns.png',
+  'hub-tracing': './sprites/hub-tracing.png',
+  'assoc-fish': './sprites/assoc-fish.png',
+  'assoc-bone': './sprites/assoc-bone.png',
+  'assoc-bug': './sprites/assoc-bug.png',
+  'train-loco': './sprites/train-loco.png',
+  'train-wagon': './sprites/train-wagon.png',
+  'hab-sky': './sprites/hab-sky.png',
+  'hab-ocean': './sprites/hab-ocean.png',
+  'hab-tracks': './sprites/hab-tracks.png',
+  'hab-road': './sprites/hab-road.png',
+  'hab-forest': './sprites/hab-forest.png',
+  'hab-pond': './sprites/hab-pond.png',
   'puzzle-rocket': './sprites/puzzle-rocket.png',
   'puzzle-train': './sprites/puzzle-train.png',
   'puzzle-house': './sprites/puzzle-house.png',

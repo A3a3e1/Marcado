@@ -650,6 +650,14 @@ export class HideAndSeekScene implements Scene {
           });
         }
         audio.playPop(1.1);
+        this.phase = 'pre_shuffle';
+        this.phaseTimer = 0;
+      }
+      return;
+    }
+
+    if (this.phase === 'pre_shuffle') {
+      if (this.phaseTimer >= 2.0) {
         this.beginShufflePhase();
       }
       return;
@@ -1054,6 +1062,19 @@ export class HideAndSeekScene implements Scene {
         }
 
         drawHider(ctx, occ.hider, ax, ay, scale);
+      }
+    } else if (this.phase === 'pre_shuffle' && this.phaseTimer < 0.9) {
+      const alpha = Math.max(0, 1 - this.phaseTimer / 0.9);
+      const pulse = 84 + Math.sin(this.phaseTimer * 9) * 6;
+      for (const occ of this.roundOccupants) {
+        const spot = this.spots[occ.spotId];
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 213, 79, ${alpha * 0.85})`;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(spot.x, spot.y, pulse, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
       }
     }
 

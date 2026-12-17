@@ -132,10 +132,13 @@ export function drawSaladBowl(
     ctx.ellipse(0, 0, 190, 58, 0, 0, Math.PI * 2);
     ctx.clip();
 
-    const visibleItems = Math.max(
-      forkfulsEaten >= 12 ? 0 : 1,
-      Math.ceil(state.inBowl.length * remainRatio)
-    );
+    const visibleItems =
+      state.inBowl.length === 0
+        ? 0
+        : Math.min(
+            state.inBowl.length,
+            Math.max(forkfulsEaten >= 12 ? 0 : 1, Math.ceil(state.inBowl.length * remainRatio))
+          );
     for (let i = 0; i < visibleItems; i++) {
       const item = state.inBowl[i];
       const a = item.angle + swirlAngle;

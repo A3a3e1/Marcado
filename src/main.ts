@@ -21,12 +21,19 @@ import { ParticleSystem } from './engine/particles';
 import { Scene, SceneManager } from './engine/scene';
 import { preloadAllSprites } from './engine/sprites';
 import { Viewport } from './engine/viewport';
+import { AssociationsScene } from './games/associations/AssociationsScene';
 import { BalloonPopScene } from './games/balloons/BalloonPopScene';
+import { RoadBuilderScene } from './games/builder/RoadBuilderScene';
 import { CarWashScene } from './games/carwash/CarWashScene';
+import { CountingScene } from './games/counting/CountingScene';
 import { HideAndSeekScene } from './games/hideandseek/HideAndSeekScene';
+import { MemoryScene } from './games/memory/MemoryScene';
 import { MusicRoomScene } from './games/music/MusicRoomScene';
+import { PatternScene } from './games/patterns/PatternScene';
 import { PuzzleScene } from './games/puzzles/PuzzleScene';
-import { HubScene } from './scenes/HubScene';
+import { SortingTrainScene } from './games/sorting/SortingTrainScene';
+import { TracingScene } from './games/tracing/TracingScene';
+import { HubScene, MiniGameId } from './scenes/HubScene';
 import { DishId, MenuScene } from './scenes/MenuScene';
 
 preloadAllSprites();
@@ -90,11 +97,6 @@ input.setActivityCallback(() => hint.notifyActivity());
 
 let hubScene!: HubScene;
 let menuScene!: MenuScene;
-let carWashScene!: CarWashScene;
-let hideAndSeekScene!: HideAndSeekScene;
-let balloonPopScene!: BalloonPopScene;
-let puzzleScene!: PuzzleScene;
-let musicRoomScene!: MusicRoomScene;
 
 const goHub = (): void => {
   scenes.switchTo(hubScene);
@@ -126,27 +128,25 @@ menuScene = new MenuScene(
   goHub
 );
 
-carWashScene = new CarWashScene(viewport, particles, hint, goHub);
-hideAndSeekScene = new HideAndSeekScene(viewport, particles, hint, goHub);
-balloonPopScene = new BalloonPopScene(viewport, particles, hint, goHub);
-puzzleScene = new PuzzleScene(viewport, particles, hint, goHub);
-musicRoomScene = new MusicRoomScene(viewport, particles, hint, goHub);
+const gameScenes: Record<MiniGameId, Scene> = {
+  kitchen: menuScene,
+  carwash: new CarWashScene(viewport, particles, hint, goHub),
+  hideandseek: new HideAndSeekScene(viewport, particles, hint, goHub),
+  balloons: new BalloonPopScene(viewport, particles, hint, goHub),
+  puzzles: new PuzzleScene(viewport, particles, hint, goHub),
+  music: new MusicRoomScene(viewport, particles, hint, goHub),
+  sorting: new SortingTrainScene(viewport, particles, hint, goHub),
+  associations: new AssociationsScene(viewport, particles, hint, goHub),
+  memory: new MemoryScene(viewport, particles, hint, goHub),
+  builder: new RoadBuilderScene(viewport, particles, hint, goHub),
+  counting: new CountingScene(viewport, particles, hint, goHub),
+  patterns: new PatternScene(viewport, particles, hint, goHub),
+  tracing: new TracingScene(viewport, particles, hint, goHub)
+};
 
 hubScene = new HubScene(viewport, particles, hint, (gameId) => {
   audio.nextTrack();
-  if (gameId === 'kitchen') {
-    scenes.switchTo(menuScene);
-  } else if (gameId === 'carwash') {
-    scenes.switchTo(carWashScene);
-  } else if (gameId === 'hideandseek') {
-    scenes.switchTo(hideAndSeekScene);
-  } else if (gameId === 'balloons') {
-    scenes.switchTo(balloonPopScene);
-  } else if (gameId === 'puzzles') {
-    scenes.switchTo(puzzleScene);
-  } else {
-    scenes.switchTo(musicRoomScene);
-  }
+  scenes.switchTo(gameScenes[gameId]);
 });
 
 scenes.switchTo(hubScene, true);

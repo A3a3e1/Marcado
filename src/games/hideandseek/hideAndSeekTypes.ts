@@ -36,6 +36,7 @@ export type RoundPhase =
   | 'mode_pick'
   | 'intro'
   | 'hiding'
+  | 'pre_shuffle'
   | 'shuffling'
   | 'searching'
   | 'round_clear'
