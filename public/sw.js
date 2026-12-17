@@ -1,4 +1,4 @@
-const CACHE_NAME = 'marcade-kitchen-v17';
+const CACHE_NAME = 'marcade-kitchen-v18';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -47,6 +47,10 @@ const CORE_ASSETS = [
   './sprites/hub-counting.png',
   './sprites/hub-patterns.png',
   './sprites/hub-tracing.png',
+  './sprites/hub-robot-commands.png',
+  './sprites/hub-robot-check.png',
+  './sprites/robot-helper.png',
+  './sprites/prop-puddle.png',
   './sprites/assoc-fish.png',
   './sprites/assoc-bone.png',
   './sprites/assoc-bug.png',

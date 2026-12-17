@@ -40,6 +40,10 @@ export type SpriteKey =
   | 'hub-counting'
   | 'hub-patterns'
   | 'hub-tracing'
+  | 'hub-robot-commands'
+  | 'hub-robot-check'
+  | 'robot-helper'
+  | 'prop-puddle'
   | 'assoc-fish'
   | 'assoc-bone'
   | 'assoc-bug'
@@ -147,6 +151,10 @@ const SPRITE_PATHS: Record<SpriteKey, string> = {
   'hub-counting': './sprites/hub-counting.png',
   'hub-patterns': './sprites/hub-patterns.png',
   'hub-tracing': './sprites/hub-tracing.png',
+  'hub-robot-commands': './sprites/hub-robot-commands.png',
+  'hub-robot-check': './sprites/hub-robot-check.png',
+  'robot-helper': './sprites/robot-helper.png',
+  'prop-puddle': './sprites/prop-puddle.png',
   'assoc-fish': './sprites/assoc-fish.png',
   'assoc-bone': './sprites/assoc-bone.png',
   'assoc-bug': './sprites/assoc-bug.png',

@@ -17,6 +17,8 @@ import { drawMemoryIcon } from '../games/memory/MemoryScene';
 import { drawMusicIcon } from '../games/music/MusicRoomScene';
 import { drawPatternIcon } from '../games/patterns/PatternScene';
 import { drawPuzzleIcon } from '../games/puzzles/PuzzleScene';
+import { drawRobotCheckIcon } from '../games/robotcheck/RobotCheckScene';
+import { drawRobotCommandsIcon } from '../games/robotcommands/RobotCommandsScene';
 import { drawSortingIcon } from '../games/sorting/SortingTrainScene';
 import { drawTracingIcon } from '../games/tracing/TracingScene';
 
@@ -33,7 +35,9 @@ export type MiniGameId =
   | 'builder'
   | 'counting'
   | 'patterns'
-  | 'tracing';
+  | 'tracing'
+  | 'robot_commands'
+  | 'robot_check';
 
 interface GameCard {
   id: MiniGameId;
@@ -65,7 +69,9 @@ const ALL_SPECS: CardSpec[] = [
   { id: 'builder', bg: '#EFF8FF', border: '#29B6F6' },
   { id: 'counting', bg: '#F2FAED', border: '#43A047' },
   { id: 'patterns', bg: '#FFF2F6', border: '#F06292' },
-  { id: 'tracing', bg: '#E8FAFC', border: '#00ACC1' }
+  { id: 'tracing', bg: '#E8FAFC', border: '#00ACC1' },
+  { id: 'robot_commands', bg: '#EFF6FF', border: '#1E88E5' },
+  { id: 'robot_check', bg: '#F3EEFF', border: '#7E57C2' }
 ];
 
 const PAGE_COUNT = 2;
@@ -126,11 +132,13 @@ export class HubScene implements Scene {
     } else {
       const specs = ALL_SPECS.slice(8);
       const positions = [
-        { x: 355, y: 215 },
-        { x: 640, y: 215 },
-        { x: 925, y: 215 },
-        { x: 497, y: 445 },
-        { x: 783, y: 445 }
+        { x: 235, y: 215 },
+        { x: 505, y: 215 },
+        { x: 775, y: 215 },
+        { x: 1045, y: 215 },
+        { x: 370, y: 445 },
+        { x: 640, y: 445 },
+        { x: 910, y: 445 }
       ];
       this.cards = specs.map((spec, idx) => ({
         id: spec.id,
@@ -404,7 +412,9 @@ function drawHubCard(ctx: CanvasRenderingContext2D, card: GameCard, time: number
       builder: 'hub-builder',
       counting: 'hub-counting',
       patterns: 'hub-patterns',
-      tracing: 'hub-tracing'
+      tracing: 'hub-tracing',
+      robot_commands: 'hub-robot-commands',
+      robot_check: 'hub-robot-check'
     };
     const hubKey = hubSpriteMap[card.id];
     const hubSprite = hubKey ? getSprite(hubKey) : null;
@@ -430,8 +440,12 @@ function drawHubCard(ctx: CanvasRenderingContext2D, card: GameCard, time: number
       drawCountingIcon(ctx, 0, -20, 56);
     } else if (card.id === 'patterns') {
       drawPatternIcon(ctx, 0, -20, 56);
-    } else {
+    } else if (card.id === 'tracing') {
       drawTracingIcon(ctx, 0, -20, 56);
+    } else if (card.id === 'robot_commands') {
+      drawRobotCommandsIcon(ctx, 0, -20, 56);
+    } else {
+      drawRobotCheckIcon(ctx, 0, -20, 56);
     }
   }
 

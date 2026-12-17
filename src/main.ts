@@ -31,6 +31,8 @@ import { MemoryScene } from './games/memory/MemoryScene';
 import { MusicRoomScene } from './games/music/MusicRoomScene';
 import { PatternScene } from './games/patterns/PatternScene';
 import { PuzzleScene } from './games/puzzles/PuzzleScene';
+import { RobotCheckScene } from './games/robotcheck/RobotCheckScene';
+import { RobotCommandsScene } from './games/robotcommands/RobotCommandsScene';
 import { SortingTrainScene } from './games/sorting/SortingTrainScene';
 import { TracingScene } from './games/tracing/TracingScene';
 import { HubScene, MiniGameId } from './scenes/HubScene';
@@ -141,7 +143,9 @@ const gameScenes: Record<MiniGameId, Scene> = {
   builder: new RoadBuilderScene(viewport, particles, hint, goHub),
   counting: new CountingScene(viewport, particles, hint, goHub),
   patterns: new PatternScene(viewport, particles, hint, goHub),
-  tracing: new TracingScene(viewport, particles, hint, goHub)
+  tracing: new TracingScene(viewport, particles, hint, goHub),
+  robot_commands: new RobotCommandsScene(viewport, particles, hint, goHub),
+  robot_check: new RobotCheckScene(viewport, particles, hint, goHub)
 };
 
 hubScene = new HubScene(viewport, particles, hint, (gameId) => {

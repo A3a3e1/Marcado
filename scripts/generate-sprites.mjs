@@ -183,7 +183,15 @@ const PROMPTS = {
   'hab-forest':
     'Full-bleed square 1:1 painted storybook children background scenery filling entire edge-to-edge canvas with NO white border and NO frame: cozy magical sunlit storybook green forest clearing with warm pine and oak trees, soft mossy grass, ferns, and warm golden sunbeams. IMPORTANT: NO animals, NO characters, NO text.',
   'hab-pond':
-    'Full-bleed square 1:1 painted storybook children background scenery filling entire edge-to-edge canvas with NO white border and NO frame: calm sparkling crystal-blue garden pond with large lush green floating lily pads and a blooming pink water lily flower under soft sunlight. IMPORTANT: NO frogs, NO ducks, NO animals, NO text.'
+    'Full-bleed square 1:1 painted storybook children background scenery filling entire edge-to-edge canvas with NO white border and NO frame: calm sparkling crystal-blue garden pond with large lush green floating lily pads and a blooming pink water lily flower under soft sunlight. IMPORTANT: NO frogs, NO ducks, NO animals, NO text.',
+  'robot-helper':
+    'One square 1:1 2D game character sprite on a solid pure white (#FFFFFF) background: an adorable chunky friendly sky-blue and warm silver kids toy robot standing upright facing front, rounded smooth body, big glowing happy cyan eyes and cheerful smile on a dark visor face, cute small golden glowing antenna bulb on top, warm realistic painted storybook children game art style, centered with generous pure white margin, NO ground shadow, NO corner frame, NO text.',
+  'hub-robot-commands':
+    'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: an adorable chunky sky-blue toy robot standing on colorful stepping tiles with bright green and orange directional arrow signs leading toward a shiny golden star, warm realistic painted storybook children game art style, centered with generous pure white margin, NO ground shadow, NO corner frame, NO text.',
+  'hub-robot-check':
+    'One square 1:1 2D game icon illustration on a solid pure white (#FFFFFF) background: an adorable chunky sky-blue toy robot holding a cheerful cartoon magnifying glass beside a bright green checkmark badge and a playful golden star, warm realistic painted storybook children game art style, centered with generous pure white margin, NO ground shadow, NO corner frame, NO text.',
+  'prop-puddle':
+    'One square 1:1 2D game prop sprite on a solid pure white (#FFFFFF) background: a cute glossy sky-blue cartoon water puddle on a tiny patch of bright green grass blades, top-down 3/4 view, warm realistic painted storybook children game art style, centered with generous pure white margin, NO ground shadow, NO corner frame, NO text.'
 };
 
 async function generateOne(apiKey, name, prompt, outDir) {
